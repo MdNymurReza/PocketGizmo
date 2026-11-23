@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { BadgePercent, BarChart3, Boxes, CalendarHeart, FileText, Package, Palette, PenTool, Printer, ReceiptText, Settings, Star, Store, Tags, TicketPercent } from "lucide-react";
+import { BadgePercent, BarChart3, Barcode, Boxes, ScanLine, CalendarHeart, FileText, Package, Palette, PenTool, Printer, ReceiptText, Settings, Star, Store, Tags, TicketPercent } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const GROUPS = [
@@ -15,6 +15,7 @@ const GROUPS = [
     label: "Sales",
     links: [
       { href: "/admin/orders", label: "Orders", icon: ReceiptText },
+      { href: "/admin/pos", label: "POS / Counter", icon: ScanLine },
       { href: "/admin/stall", label: "Stall orders", icon: Store },
       { href: "/admin/custom-requests", label: "Custom requests", icon: PenTool },
       { href: "/admin/supplier", label: "Supplier", icon: Printer },
@@ -27,6 +28,7 @@ const GROUPS = [
       { href: "/admin/products", label: "Products", icon: Package },
       { href: "/admin/categories", label: "Categories", icon: Tags },
       { href: "/admin/inventory", label: "Inventory", icon: Boxes },
+      { href: "/admin/barcodes", label: "Barcode labels", icon: Barcode },
       { href: "/admin/filaments", label: "Filaments", icon: Palette },
     ],
   },

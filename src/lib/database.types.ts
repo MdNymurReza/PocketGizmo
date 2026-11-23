@@ -37,6 +37,18 @@ export type Database = {
         Update: { id?: string; user_id?: string; delta?: number; reason?: "earn" | "earn_reversed" | "redeem" | "redeem_refund" | "review" | "adjust"; order_id?: string | null; review_id?: string | null; note?: string | null; created_at?: string };
         Relationships: [{ foreignKeyName: "points_ledger_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] }];
       };
+      pos_sales: {
+        Row: { id: string; sale_number: string; customer_name: string; customer_phone: string; customer_address: string | null; subtotal: number; discount: number; total: number; payment_method: "cash" | "bkash" | "nagad" | "rocket"; trx_id: string | null; cash_received: number | null; note: string | null; status: "completed" | "voided"; created_by: string | null; created_at: string; voided_at: string | null; void_reason: string | null };
+        Insert: { id?: string; sale_number?: string; customer_name: string; customer_phone: string; customer_address?: string | null; subtotal: number; discount?: number; total: number; payment_method: "cash" | "bkash" | "nagad" | "rocket"; trx_id?: string | null; cash_received?: number | null; note?: string | null; status?: "completed" | "voided"; created_by?: string | null; created_at?: string; voided_at?: string | null; void_reason?: string | null };
+        Update: { id?: string; sale_number?: string; customer_name?: string; customer_phone?: string; customer_address?: string | null; subtotal?: number; discount?: number; total?: number; payment_method?: "cash" | "bkash" | "nagad" | "rocket"; trx_id?: string | null; cash_received?: number | null; note?: string | null; status?: "completed" | "voided"; created_by?: string | null; created_at?: string; voided_at?: string | null; void_reason?: string | null };
+        Relationships: [];
+      };
+      pos_sale_items: {
+        Row: { id: string; sale_id: string; variant_id: string | null; product_id: string | null; product_name: string; variant_options: Json; barcode: string | null; unit_price: number; quantity: number; line_total: number };
+        Insert: { id?: string; sale_id: string; variant_id?: string | null; product_id?: string | null; product_name: string; variant_options?: Json; barcode?: string | null; unit_price: number; quantity: number; line_total: number };
+        Update: { id?: string; sale_id?: string; variant_id?: string | null; product_id?: string | null; product_name?: string; variant_options?: Json; barcode?: string | null; unit_price?: number; quantity?: number; line_total?: number };
+        Relationships: [{ foreignKeyName: "pos_sale_items_sale_id_fkey"; columns: ["sale_id"]; isOneToOne: false; referencedRelation: "pos_sales"; referencedColumns: ["id"] }];
+      };
       sms_log: {
         Row: { id: string; phone: string; event: string; order_id: string | null; message: string; ok: boolean; error: string | null; created_at: string };
         Insert: { id?: string; phone: string; event: string; order_id?: string | null; message: string; ok: boolean; error?: string | null; created_at?: string };
@@ -86,8 +98,8 @@ export type Database = {
         Relationships: [];
       };
       inventory_movements: {
-        Row: { created_at: string; created_by: string | null; delta: number; id: string; note: string | null; order_id: string | null; reason: E["inventory_reason"]; variant_id: string };
-        Insert: { created_at?: string; created_by?: string | null; delta: number; id?: string; note?: string | null; order_id?: string | null; reason: E["inventory_reason"]; variant_id: string };
+        Row: { created_at: string; created_by: string | null; delta: number; id: string; note: string | null; order_id: string | null; reason: E["inventory_reason"]; variant_id: string; pos_sale_id: string | null };
+        Insert: { created_at?: string; created_by?: string | null; delta: number; id?: string; note?: string | null; order_id?: string | null; reason: E["inventory_reason"]; variant_id: string; pos_sale_id?: string | null };
         Update: { created_at?: string; created_by?: string | null; delta?: number; id?: string; note?: string | null; order_id?: string | null; reason?: E["inventory_reason"]; variant_id?: string };
         Relationships: [
           { foreignKeyName: "inventory_movements_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] },
@@ -121,8 +133,8 @@ export type Database = {
         ];
       };
       product_variants: {
-        Row: { created_at: string; id: string; is_active: boolean; low_stock_threshold: number; options: Json; price: number; product_id: string; sku: string | null; sort_order: number; stock: number };
-        Insert: { created_at?: string; id?: string; is_active?: boolean; low_stock_threshold?: number; options?: Json; price: number; product_id: string; sku?: string | null; sort_order?: number; stock?: number };
+        Row: { created_at: string; id: string; is_active: boolean; low_stock_threshold: number; options: Json; price: number; product_id: string; sku: string | null; sort_order: number; stock: number; barcode: string };
+        Insert: { created_at?: string; id?: string; is_active?: boolean; low_stock_threshold?: number; options?: Json; price: number; product_id: string; sku?: string | null; sort_order?: number; stock?: number; barcode?: string };
         Update: { created_at?: string; id?: string; is_active?: boolean; low_stock_threshold?: number; options?: Json; price?: number; product_id?: string; sku?: string | null; sort_order?: number; stock?: number };
         Relationships: [
           { foreignKeyName: "product_variants_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
@@ -187,6 +199,20 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      pos_lookup: {
+        Args: { p_code: string };
+        Returns: { variant_id: string; product_id: string; product_name: string; options: Json; price: number; stock: number; image: string | null; barcode: string; available: boolean }[];
+      };
+      pos_create_sale: { Args: { p: Json }; Returns: { sale_id: string; sale_number: string }[] };
+      pos_void_sale: { Args: { p_sale: string; p_reason: string }; Returns: undefined };
+      pos_summary: {
+        Args: { p_from: string; p_to: string };
+        Returns: {
+          sales: number; revenue: number; discounts: number; items: number; voided: number;
+          by_payment: { method: string; revenue: number; sales: number }[];
+          top_items: { name: string; quantity: number; revenue: number }[];
+        };
+      };
       admin_phone_stats: { Args: { p_phones: string[] }; Returns: { phone: string; total: number; delivered: number; cancelled: number; blocked: boolean; block_reason: string | null }[] };
       admin_adjust_stock: { Args: { p_delta: number; p_note: string; p_reason: E["inventory_reason"]; p_variant: string }; Returns: number };
       admin_set_order_status: { Args: { p_note: string; p_order: string; p_status: E["order_status"] }; Returns: undefined };
@@ -244,7 +270,7 @@ export type Database = {
       stall_order_status: "new" | "printing" | "ready" | "delivered" | "cancelled";
       coupon_type: "percent" | "fixed";
       custom_request_status: "new" | "quoted" | "accepted" | "rejected" | "done";
-      inventory_reason: "order" | "restock" | "adjust" | "cancel";
+      inventory_reason: "order" | "restock" | "adjust" | "cancel" | "pos_sale" | "pos_void";
       order_status: "pending" | "confirmed" | "printing" | "shipped" | "delivered" | "cancelled";
       payment_method: "cod" | "bkash" | "nagad" | "rocket";
       print_job_status: "to_print" | "printing" | "printed" | "received" | "cancelled";

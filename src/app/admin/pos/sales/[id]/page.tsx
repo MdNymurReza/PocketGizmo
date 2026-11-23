@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ChevronLeft, Download, Receipt } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { Badge, Card } from "@/components/ui";
+import { PosSaleActions } from "@/components/admin/pos-sale-actions";
+import { posMethodLabel } from "@/lib/pos";
+import { smsConfigured } from "@/lib/sms";
+import { formatBDT, formatDate, variantLabel } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Counter sale" };
+
+export default async function PosSalePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: s } = await supabase.from("pos_sales").select("*, pos_sale_items(*)").eq("id", id).maybeSingle();
+  if (!s) notFound();
+  const voided = s.status === "voided";
+  const receipt = `/api/pos-receipt/${s.id}`;
+
+  return (
+    <>
+      <Link href="/admin/pos/sales" className="mb-4 inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink">
+        <ChevronLeft className="size-4" /> Counter sales
+      </Link>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-semibold">{s.sale_number}</h1>
+        <Badge color={voided ? "neutral" : "success"}>{voided ? "Voided" : "Completed"}</Badge>
+        <span className="text-sm text-ink-soft">{formatDate(s.created_at)}</span>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+        <Card className="h-fit p-0">
+          <h2 className="border-b border-line px-5 py-3 font-semibold">Items</h2>
+          <ul className="divide-y divide-line">
+            {s.pos_sale_items.map((it) => (
+              <li key={it.id} className="flex items-center gap-4 px-5 py-3 text-sm">
+                <div className="min-w-0 flex-1">
+                  {it.product_id ? (
+                    <Link href={`/admin/products/${it.product_id}`} className="font-medium hover:text-accent">{it.product_name}</Link>
+                  ) : (
+                    <p className="font-medium">{it.product_name}</p>
+                  )}
+                  <p className="text-ink-soft">
+                    {variantLabel(it.variant_options as Record<string, string>)}
+                    {it.barcode && <span className="ml-2 font-mono text-xs">{it.barcode}</span>}
+                  </p>
+                </div>
+                <span className="text-ink-soft tabular-nums">{formatBDT(it.unit_price)} × {it.quantity}</span>
+                <span className="w-20 text-right font-medium tabular-nums">{formatBDT(it.line_total)}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className="grid gap-2 border-t border-line px-5 py-4 text-sm">
+            <Row label="Subtotal" value={formatBDT(s.subtotal)} />
+            {Number(s.discount) > 0 && <Row label="Discount" value={`−${formatBDT(s.discount)}`} />}
+            <div className="flex justify-between border-t border-line pt-2 text-base font-semibold">
+              <dt>Total</dt>
+              <dd className={voided ? "line-through tabular-nums" : "tabular-nums"}>{formatBDT(s.total)}</dd>
+            </div>
+          </dl>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-5 py-3 text-sm">
+            <a href={`${receipt}?download=0`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
+              <Receipt className="size-4" /> Open receipt
+            </a>
+            <a href={receipt} className="inline-flex items-center gap-1.5 text-ink-soft hover:text-ink">
+              <Download className="size-4" /> Download PDF
+            </a>
+          </div>
+        </Card>
+
+        <div className="grid h-fit gap-6">
+          <Card className="text-sm">
+            <h2 className="font-semibold">Customer</h2>
+            <p className="mt-2">{s.customer_name}</p>
+            <a href={`tel:${s.customer_phone}`} className="text-accent hover:underline">{s.customer_phone}</a>
+            {s.customer_address && <p className="mt-1 text-ink-soft">{s.customer_address}</p>}
+            <h2 className="mt-5 font-semibold">Payment</h2>
+            <p className="mt-2">
+              {posMethodLabel(s.payment_method)}
+              {s.trx_id && <span className="ml-2 font-mono text-xs text-ink-soft">{s.trx_id}</span>}
+            </p>
+            {s.cash_received != null && (
+              <p className="text-ink-soft">
+                Received {formatBDT(s.cash_received)} · change {formatBDT(Math.max(0, Number(s.cash_received) - Number(s.total)))}
+              </p>
+            )}
+            {s.note && <p className="mt-3 rounded-md bg-surface p-3 text-ink-soft">{s.note}</p>}
+          </Card>
+          {voided ? (
+            <Card className="text-sm">
+              <h2 className="font-semibold">Voided</h2>
+              <p className="mt-2 text-ink-soft">
+                {s.voided_at && formatDate(s.voided_at)}
+                {s.void_reason && ` · ${s.void_reason}`}
+              </p>
+              <p className="mt-1 text-ink-soft">The items went back into stock.</p>
+            </Card>
+          ) : (
+            <PosSaleActions id={s.id} smsReady={smsConfigured()} />
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between">
+      <dt className="text-ink-soft">{label}</dt>
+      <dd className="tabular-nums">{value}</dd>
+    </div>
+  );
+}

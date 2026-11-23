@@ -6,21 +6,11 @@ import { getStoreSettings } from "@/lib/store-settings";
 import type { TrackedOrder } from "@/lib/orders";
 import { PAYMENT_STATUS_LABEL } from "@/lib/orders";
 import { PAYMENT_LABEL, variantLabel } from "@/lib/utils";
+import { clean, tk } from "@/lib/receipt-pdf";
 
 export const dynamic = "force-dynamic";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** The built-in PDF fonts only cover Latin characters, so emoji and other scripts are left out. */
-const clean = (s: string | null | undefined) =>
-  String(s ?? "")
-    .replace(/[–—]/g, "-")
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/৳/g, "Tk ")
-    .replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
-
-const tk = (n: number) => `Tk ${Number(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
 const ink = rgb(0.09, 0.09, 0.11);
 const soft = rgb(0.42, 0.43, 0.47);

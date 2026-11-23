@@ -71,7 +71,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const { supabase, profile } = await getSessionProfile();
   const openCount = (status: OrderStatus) => supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", status);
 
-  const [{ data, error }, { data: prevData }, { count: newRequests }, { count: newReviews }, { data: recent }, { count: products }, { data: settings }, { data: profit }, { data: stall }, { count: stallOpen }, ...pipelineCounts] =
+  const [{ data, error }, { data: prevData }, { count: newRequests }, { count: newReviews }, { data: recent }, { count: products }, { data: settings }, { data: profit }, { data: stall }, { count: stallOpen }, { data: pos }, ...pipelineCounts] =
     await Promise.all([
       supabase.rpc("sales_summary", { p_from: from.toISOString(), p_to: to.toISOString() }),
       supabase.rpc("sales_summary", { p_from: prevFrom.toISOString(), p_to: prevTo.toISOString() }),
@@ -88,6 +88,8 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       // Orders taken by hand at the stall, for the same days.
       supabase.rpc("stall_summary", { p_from: fromYmd, p_to: toYmd }),
       supabase.from("stall_orders").select("id", { count: "exact", head: true }).in("status", ["new", "printing", "ready"]),
+      // Counter (barcode POS) sales for the same days.
+      supabase.rpc("pos_summary", { p_from: from.toISOString(), p_to: to.toISOString() }),
       ...PIPELINE.map((p) => openCount(p.status)),
     ]);
   if (error || !data) return <p className="text-danger">Couldn&apos;t load the dashboard: {error?.message}</p>;
@@ -357,12 +359,17 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
         {stall && (
           <Card>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-semibold">Website and stall together</h3>
-              <Link href="/admin/stall" className="text-sm font-medium text-ink-soft underline-offset-4 hover:text-ink hover:underline">
-                Open stall orders
-              </Link>
+              <h3 className="font-semibold">Website, stall and counter together</h3>
+              <span className="flex gap-4">
+                <Link href="/admin/pos/sales" className="text-sm font-medium text-ink-soft underline-offset-4 hover:text-ink hover:underline">
+                  Counter sales
+                </Link>
+                <Link href="/admin/stall" className="text-sm font-medium text-ink-soft underline-offset-4 hover:text-ink hover:underline">
+                  Open stall orders
+                </Link>
+              </span>
             </div>
-            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:grid-cols-4">
+            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:grid-cols-5">
               <div>
                 <dt className="text-ink-soft">Website revenue</dt>
                 <dd className="mt-0.5 text-lg font-semibold tabular-nums">{formatBDT(t.revenue)}</dd>
@@ -374,9 +381,14 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
                 <dd className="text-xs text-ink-soft">{stall.totals.orders} order{Number(stall.totals.orders) === 1 ? "" : "s"}</dd>
               </div>
               <div>
+                <dt className="text-ink-soft">Counter (POS) revenue</dt>
+                <dd className="mt-0.5 text-lg font-semibold tabular-nums">{formatBDT(pos?.revenue ?? 0)}</dd>
+                <dd className="text-xs text-ink-soft">{pos?.sales ?? 0} bill{Number(pos?.sales ?? 0) === 1 ? "" : "s"}</dd>
+              </div>
+              <div>
                 <dt className="text-ink-soft">Total revenue</dt>
-                <dd className="mt-0.5 text-lg font-semibold text-accent tabular-nums">{formatBDT(Number(t.revenue) + Number(stall.totals.revenue))}</dd>
-                <dd className="text-xs text-ink-soft">{Number(t.orders) + Number(stall.totals.orders)} orders in all</dd>
+                <dd className="mt-0.5 text-lg font-semibold text-accent tabular-nums">{formatBDT(Number(t.revenue) + Number(stall.totals.revenue) + Number(pos?.revenue ?? 0))}</dd>
+                <dd className="text-xs text-ink-soft">{Number(t.orders) + Number(stall.totals.orders) + Number(pos?.sales ?? 0)} sales in all</dd>
               </div>
               <div>
                 <dt className="text-ink-soft">Stall money still to collect</dt>

@@ -6,6 +6,7 @@ import { Card, PageTitle } from "@/components/ui";
 import { PrintButton } from "@/components/admin/print-button";
 import { MONTH_RE, getMonthlyReport, monthLabel, shiftMonth, thisMonth } from "@/lib/reports";
 import { PAYMENT_LABEL, formatBDT } from "@/lib/utils";
+import { posMethodLabel } from "@/lib/pos";
 
 export const metadata: Metadata = { title: "Monthly report" };
 
@@ -19,6 +20,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const stall = r.stall?.totals;
   const profit = r.profit;
   const net = Number(profit?.profit ?? 0) + Number(stall?.revenue ?? 0) - Number(r.stall?.print_cost ?? 0);
+  const pos = r.pos;
+  const allSales = Number(t.revenue) + Number(stall?.revenue ?? 0) + Number(pos.revenue);
   const maxDay = Math.max(1, ...r.sales.daily.map((d) => Number(d.revenue)));
 
   return (
@@ -28,6 +31,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <div className="flex flex-wrap gap-2 print:hidden">
             <a href={`/admin/reports/export?month=${month}&kind=orders`} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-medium ring-1 ring-line hover:ring-ink/30">
               <Download className="size-4" /> Orders (Excel)
+            </a>
+            <a href={`/admin/reports/export?month=${month}&kind=pos`} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-medium ring-1 ring-line hover:ring-ink/30">
+              <Download className="size-4" /> Counter sales (Excel)
             </a>
             <a href={`/admin/reports/export?month=${month}&kind=summary`} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-medium ring-1 ring-line hover:ring-ink/30">
               <Download className="size-4" /> Summary (Excel)
@@ -50,7 +56,17 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         )}
       </nav>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Card className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-sm text-ink-soft">All sales this month (online + stall + counter)</p>
+        <p className="text-3xl font-semibold tabular-nums">{formatBDT(allSales)}</p>
+      </Card>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <Stat
+          label="Counter (POS) sales"
+          value={formatBDT(pos.revenue)}
+          note={`${pos.sales} bills · ${pos.items} items${pos.voided ? ` · ${pos.voided} voided` : ""}`}
+        />
         <Stat label="Online sales" value={formatBDT(t.revenue)} note={`${t.orders} orders · avg ${formatBDT(t.aov)}`} />
         <Stat label="Stall sales" value={formatBDT(stall?.revenue ?? 0)} note={`${stall?.orders ?? 0} orders · ${formatBDT(stall?.due ?? 0)} still due`} />
         <Stat
@@ -96,6 +112,23 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             </tbody>
           </table>
           {!r.sales.by_payment.length && <p className="mt-3 text-ink-soft">No sales this month.</p>}
+
+          {pos.by_payment.length > 0 && (
+            <>
+              <h2 className="mt-6 font-semibold">Counter sales by payment</h2>
+              <table className="mt-3 w-full">
+                <tbody className="divide-y divide-line">
+                  {pos.by_payment.map((p) => (
+                    <tr key={p.method}>
+                      <td className="py-2">{posMethodLabel(p.method)}</td>
+                      <td className="py-2 text-right text-ink-soft tabular-nums">{p.sales} bills</td>
+                      <td className="py-2 text-right font-medium tabular-nums">{formatBDT(p.revenue)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
 
           <h2 className="mt-6 font-semibold">Best sellers</h2>
           <table className="mt-3 w-full">

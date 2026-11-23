@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle } from "@/components/ui";
 import { ProductForm, type ProductFormValues } from "@/components/admin/product-form";
+import { BarcodeSvg } from "@/components/admin/barcode-svg";
+import { Card } from "@/components/ui";
+import { Printer } from "lucide-react";
+import { variantLabel } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Edit product" };
 
@@ -64,6 +68,28 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         {product.name}
       </PageTitle>
       <ProductForm key={product.updated_at} initial={initial} categories={categories ?? []} />
+
+      <Card className="mt-6 max-w-5xl p-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
+          <h2 className="font-semibold">Barcodes</h2>
+          <Link href={`/admin/barcodes?product=${product.id}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
+            <Printer className="size-4" /> Print labels
+          </Link>
+        </div>
+        <ul className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {variants.map((v) => (
+            <li key={v.id} className="flex items-center gap-3 bg-white px-5 py-3 text-sm">
+              <BarcodeSvg value={v.barcode} height={40} barWidth={1.5} className="h-9 w-28 shrink-0" />
+              <span className="min-w-0">
+                <span className="block truncate font-medium">{variantLabel((v.options ?? {}) as Record<string, string>) || "Default"}</span>
+                <span className="font-mono text-xs text-ink-soft">{v.barcode}</span>
+                {!v.is_active && <span className="ml-1.5 text-xs text-ink-soft">(off)</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="border-t border-line px-5 py-2 text-xs text-ink-soft">Codes are made automatically, one per color/size. New variants get one when you save.</p>
+      </Card>
     </>
   );
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/supabase/server";
 import { MONTH_RE, getMonthlyReport, monthLabel } from "@/lib/reports";
 import { PAYMENT_LABEL, STATUS_LABEL } from "@/lib/utils";
+import { posMethodLabel } from "@/lib/pos";
 
 const cell = (v: unknown) => {
   const s = String(v ?? "");
@@ -20,11 +21,29 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const month = url.searchParams.get("month") ?? "";
   if (!MONTH_RE.test(month)) return new NextResponse("Bad month", { status: 400 });
-  const kind = url.searchParams.get("kind") === "summary" ? "summary" : "orders";
+  const k = url.searchParams.get("kind");
+  const kind = k === "summary" || k === "pos" ? k : "orders";
   const r = await getMonthlyReport(supabase, month);
 
   let rows: unknown[][];
-  if (kind === "orders") {
+  if (kind === "pos") {
+    rows = [
+      ["Sale", "Date", "Customer", "Phone", "Items", "Payment", "TrxID", "Subtotal", "Discount", "Total", "Status"],
+      ...r.posSales.map((s) => [
+        s.sale_number,
+        new Date(s.created_at).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }),
+        s.customer_name,
+        s.customer_phone,
+        s.pos_sale_items.reduce((n, i) => n + i.quantity, 0),
+        posMethodLabel(s.payment_method),
+        s.trx_id ?? "",
+        s.subtotal,
+        s.discount,
+        s.total,
+        s.status,
+      ]),
+    ];
+  } else if (kind === "orders") {
     rows = [
       ["Order", "Date", "Customer", "Phone", "District", "Status", "Payment", "Payment status", "Subtotal", "Deal", "Deal discount", "Coupon", "Coupon discount", "Points discount", "Gift wrap", "Delivery", "Total", "Courier", "Tracking"],
       ...r.orders.map((o) => [
@@ -73,6 +92,13 @@ export async function GET(request: Request) {
       ["Stall collected", st?.collected ?? 0],
       ["Stall due", st?.due ?? 0],
       ["Stall print cost", r.stall?.print_cost ?? 0],
+      [],
+      ["Counter (POS) bills", r.pos.sales],
+      ["Counter (POS) sales", r.pos.revenue],
+      ["Counter (POS) discounts", r.pos.discounts],
+      ["Counter (POS) items sold", r.pos.items],
+      ["Counter (POS) voided bills", r.pos.voided],
+      ...r.pos.by_payment.map((p) => [`Counter by ${posMethodLabel(p.method)}`, p.revenue]),
       [],
       ["Paid to supplier", r.supplierPaid],
       ["Print jobs settled", r.supplierJobs],

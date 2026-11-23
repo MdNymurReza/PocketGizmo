@@ -38,13 +38,21 @@ export const REPORT_ORDER_SELECT =
 
 export async function getMonthlyReport(supabase: SupabaseClient<Database>, month: string) {
   const r = monthRange(month);
-  const [sales, profit, stall, supplier, points, orders] = await Promise.all([
+  const [sales, profit, stall, supplier, points, orders, pos, posSales] = await Promise.all([
     supabase.rpc("sales_summary", { p_from: r.from.toISOString(), p_to: r.to.toISOString() }),
     supabase.rpc("admin_profit_summary", { p_from: r.from.toISOString(), p_to: r.to.toISOString() }),
     supabase.rpc("stall_summary", { p_from: r.fromYmd, p_to: r.toYmd }),
     supabase.from("supplier_payments").select("amount, job_count").gte("paid_at", r.from.toISOString()).lte("paid_at", r.to.toISOString()),
     supabase.from("points_ledger").select("delta, reason").gte("created_at", r.from.toISOString()).lte("created_at", r.to.toISOString()),
     supabase.from("orders").select(REPORT_ORDER_SELECT).gte("created_at", r.from.toISOString()).lte("created_at", r.to.toISOString()).order("created_at").limit(5000),
+    supabase.rpc("pos_summary", { p_from: r.from.toISOString(), p_to: r.to.toISOString() }),
+    supabase
+      .from("pos_sales")
+      .select("sale_number, created_at, customer_name, customer_phone, payment_method, trx_id, subtotal, discount, total, status, pos_sale_items(quantity)")
+      .gte("created_at", r.from.toISOString())
+      .lte("created_at", r.to.toISOString())
+      .order("created_at")
+      .limit(5000),
   ]);
   if (sales.error) throw new Error(sales.error.message);
 
@@ -68,6 +76,8 @@ export async function getMonthlyReport(supabase: SupabaseClient<Database>, month
     giftFees: n("gift_fee"),
     shipping: n("shipping_fee"),
     orders: list,
+    pos: pos.data ?? { sales: 0, revenue: 0, discounts: 0, items: 0, voided: 0, by_payment: [], top_items: [] },
+    posSales: posSales.data ?? [],
   };
 }
 

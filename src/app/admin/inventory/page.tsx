@@ -7,7 +7,15 @@ import { formatDate, variantLabel } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Inventory" };
 
-const REASON_COLOR = { order: "info", restock: "success", adjust: "warning", cancel: "accent" } as const;
+const REASON_COLOR = { order: "info", restock: "success", adjust: "warning", cancel: "accent", pos_sale: "info", pos_void: "accent" } as const;
+const REASON_LABEL: Record<keyof typeof REASON_COLOR, string> = {
+  order: "Online order",
+  restock: "Restock",
+  adjust: "Adjust",
+  cancel: "Order cancelled",
+  pos_sale: "Counter sale",
+  pos_void: "Sale voided",
+};
 
 export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ q?: string; low?: string }> }) {
   const { q = "", low } = await searchParams;
@@ -101,7 +109,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                     <span className="font-medium">{m.product_variants?.products?.name ?? "Deleted product"}</span>{" "}
                     <span className="text-ink-soft">{variantLabel(m.product_variants?.options as Record<string, string>)}</span>
                     <span className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-                      <Badge color={REASON_COLOR[m.reason]}>{m.reason}</Badge>
+                      <Badge color={REASON_COLOR[m.reason]}>{REASON_LABEL[m.reason]}</Badge>
                       {formatDate(m.created_at)}
                       {m.note && <span>· {m.note}</span>}
                     </span>
