@@ -4,6 +4,7 @@ import { PageTitle } from "@/components/ui";
 import { SettingsForm } from "@/components/admin/settings-form";
 import { SMS_EVENTS, smsConfigured } from "@/lib/sms";
 import { steadfastConfigured } from "@/lib/steadfast";
+import { carrybeeConfigured } from "@/lib/carrybee";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -43,7 +44,7 @@ export default async function SettingsPage() {
           points_max_pct: String(s.points_max_pct),
           pos_walkin_max: s.pos_walkin_max?.toString() ?? "",
         }}
-        status={{ smsReady: smsConfigured(), steadfastReady: steadfastConfigured(), smsEvents: SMS_EVENTS, smsLog: smsLog ?? [] }}
+        status={{ smsReady: smsConfigured(), steadfastReady: steadfastConfigured(), carrybeeReady: carrybeeConfigured(), smsEvents: SMS_EVENTS, smsLog: smsLog ?? [] }}
       />
     </>
   );

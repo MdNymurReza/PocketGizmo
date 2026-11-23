@@ -10,6 +10,7 @@ import { SendToPrint } from "@/components/admin/send-to-print";
 import { CourierPanel } from "@/components/admin/courier-panel";
 import { amountDue } from "@/lib/sms";
 import { steadfastConfigured, steadfastTrackingUrl } from "@/lib/steadfast";
+import { carrybeeConfigured } from "@/lib/carrybee";
 import { CopyButton } from "@/components/copy-button";
 import { AdvancePanel, CustomerRisk } from "@/components/admin/customer-risk";
 import { ORDER_STATUS_COLOR, PAYMENT_STATUS_COLOR, PAYMENT_STATUS_LABEL } from "@/lib/orders";
@@ -150,7 +151,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           {o.status !== "cancelled" && o.status !== "delivered" && (
             <CourierPanel
               order={{ id: o.id, status: o.status, courier: o.courier, tracking_code: o.tracking_code, consignment_id: o.consignment_id, due: amountDue(o) }}
-              ready={steadfastConfigured()}
+              ready={{ steadfast: steadfastConfigured(), carrybee: carrybeeConfigured() }}
               trackingUrl={o.courier === "Steadfast" && o.tracking_code ? steadfastTrackingUrl(o.tracking_code) : null}
             />
           )}

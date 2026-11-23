@@ -40,3 +40,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# secrets and local-only files (never commit)
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+*service-account*.json
+*credentials*.json
+.claude/settings.local.json
+supabase/.temp/
+supabase/.branches/
+*.local
+*.log

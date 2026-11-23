@@ -20,7 +20,7 @@ type Order = {
   tracking_code: string;
 };
 
-const COURIERS = ["Steadfast", "Pathao", "RedX", "Sundarban", "SA Paribahan", "eCourier", "Paperfly", "Self delivery"];
+const COURIERS = ["Carrybee", "Steadfast", "Pathao", "RedX", "Sundarban", "SA Paribahan", "eCourier", "Paperfly", "Self delivery"];
 
 /** The usual next step for an order, offered as one button. Shipping has its own card, because it needs a courier. */
 const NEXT_STEP: Partial<Record<OrderStatus, { to: OrderStatus; label: string; text: string; ok: string }>> = {

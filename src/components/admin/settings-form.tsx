@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, CircleAlert, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { saveSettings, sendTestSms } from "@/app/admin/settings/actions";
+import { testCarrybee } from "@/app/admin/orders/actions";
 import { Button, Card, Checkbox, Field, Input, Textarea } from "@/components/ui";
 import { cn, formatDate } from "@/lib/utils";
 
@@ -37,6 +38,7 @@ type Values = {
 type Status = {
   smsReady: boolean;
   steadfastReady: boolean;
+  carrybeeReady: boolean;
   smsEvents: readonly { key: string; label: string }[];
   smsLog: { id: string; phone: string; event: string; ok: boolean; error: string | null; created_at: string }[];
 };
@@ -264,6 +266,8 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
         </div>
       </Card>
 
+      <CarrybeeCard ready={status.carrybeeReady} />
+
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">Steadfast courier</h2>
@@ -278,6 +282,41 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
         <Button type="submit" size="lg" disabled={pending}>{pending ? "Saving…" : "Save settings"}</Button>
       </div>
     </form>
+  );
+}
+
+function CarrybeeCard({ ready }: { ready: boolean }) {
+  const [testing, startTest] = useTransition();
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">Carrybee courier</h2>
+        <Ready ok={ready} on="Keys added" off="Keys missing" />
+      </div>
+      <p className="mt-1 text-sm text-ink-soft">
+        Book a parcel from any order page. In the Carrybee merchant panel open API credentials and copy the Client ID, Client Secret and Client
+        Context into CARRYBEE_CLIENT_ID, CARRYBEE_CLIENT_SECRET and CARRYBEE_CLIENT_CONTEXT in the server environment. Parcels are picked up from
+        your first Carrybee store (set CARRYBEE_STORE_ID to choose another).
+      </p>
+      {ready && (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="mt-3"
+          disabled={testing}
+          onClick={() =>
+            startTest(async () => {
+              const r = await testCarrybee();
+              if (r.error) toast.error(r.error);
+              else toast.success(`Carrybee connected. Pickup store: ${r.store}`);
+            })
+          }
+        >
+          {testing ? "Checking…" : "Test connection"}
+        </Button>
+      )}
+    </Card>
   );
 }
 
