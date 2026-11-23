@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import { requireAdmin } from "@/lib/supabase/server";
+import { createClient, requirePosUser } from "@/lib/supabase/server";
+import type { Database } from "@/lib/database.types";
 import { getStoreSettings } from "@/lib/store-settings";
 import { clean, tk, wrapText } from "@/lib/receipt-pdf";
 import { posMethodLabel } from "@/lib/pos";
@@ -16,16 +17,33 @@ const soft = rgb(0.38, 0.39, 0.43);
 
 type Op = { h: number; draw: (y: number) => void };
 
-/** A counter-sale receipt, 80 mm wide like a supershop slip. Admin only. ?download=0 opens it in the browser. */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+type Sale = Database["public"]["Tables"]["pos_sales"]["Row"] & { pos_sale_items: Database["public"]["Tables"]["pos_sale_items"]["Row"][] };
+
+/**
+ * A counter-sale receipt, 80 mm wide like a supershop slip. ?download=0 opens it in the browser.
+ * Opened by the counter (logged in), or by the customer with the sale's secret link (?t=).
+ */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  let supabase;
-  try {
-    ({ supabase } = await requireAdmin());
-  } catch {
-    return new NextResponse("Not allowed", { status: 403 });
-  }
   const { id } = await params;
-  const { data: s } = await supabase.from("pos_sales").select("*, pos_sale_items(*)").eq("id", id).maybeSingle();
+  if (!UUID_RE.test(id)) return new NextResponse("Not found", { status: 404 });
+  const token = new URL(request.url).searchParams.get("t");
+  let s: Sale | null = null;
+  if (token) {
+    if (!UUID_RE.test(token)) return new NextResponse("Not found", { status: 404 });
+    const supabase = await createClient();
+    const { data } = await supabase.rpc("pos_public_receipt", { p_id: id, p_token: token });
+    s = data as unknown as Sale | null;
+  } else {
+    let supabase;
+    try {
+      ({ supabase } = await requirePosUser());
+    } catch {
+      return new NextResponse("Not allowed", { status: 403 });
+    }
+    const { data } = await supabase.from("pos_sales").select("*, pos_sale_items(*)").eq("id", id).maybeSingle();
+    s = data;
+  }
   if (!s) return new NextResponse("Not found", { status: 404 });
   const store = await getStoreSettings();
 
@@ -67,7 +85,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   space(3);
   rule();
   pair(`Sale ${s.sale_number}`, new Date(s.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" }), { f: bold });
-  line(`${s.customer_name} · ${s.customer_phone}`, { color: soft });
+  line(s.customer_phone ? `${s.customer_name} · ${s.customer_phone}` : s.customer_name, { color: soft });
   if (s.customer_address) wrapText(s.customer_address, inner, (t) => font.widthOfTextAtSize(t, 8)).forEach((l) => line(l, { color: soft }));
   rule();
 
@@ -80,6 +98,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   rule();
   pair("Subtotal", tk(Number(s.subtotal)));
   if (Number(s.discount) > 0) pair("Discount", `-${tk(Number(s.discount))}`);
+  if (s.points_used > 0) pair(`Points used (${s.points_used})`, `-${tk(s.points_used)}`);
   space(2);
   pair("TOTAL", tk(Number(s.total)), { size: 12, f: bold });
   space(3);
@@ -91,6 +110,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (s.status === "voided") {
     space(4);
     line("*** VOIDED ***", { size: 12, f: bold, align: "center", color: rgb(0.8, 0.1, 0.1) });
+  }
+  if (s.points_earned > 0 && s.status !== "voided") {
+    space(3);
+    line(`You earned ${s.points_earned} points on this bill`, { align: "center", color: soft });
   }
   rule();
   line("Thank you for shopping with us!", { align: "center", f: bold });
@@ -111,6 +134,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       "Content-Type": "application/pdf",
       "Content-Disposition": `${download ? "attachment" : "inline"}; filename="receipt-${s.sale_number}.pdf"`,
       "Cache-Control": "private, no-store",
+      "X-Robots-Tag": "noindex",
     },
   });
 }

@@ -32,15 +32,15 @@ export type Database = {
         Relationships: [{ foreignKeyName: "stock_alerts_variant_id_fkey"; columns: ["variant_id"]; isOneToOne: false; referencedRelation: "product_variants"; referencedColumns: ["id"] }];
       };
       points_ledger: {
-        Row: { id: string; user_id: string; delta: number; reason: "earn" | "earn_reversed" | "redeem" | "redeem_refund" | "review" | "adjust"; order_id: string | null; review_id: string | null; note: string | null; created_at: string };
-        Insert: { id?: string; user_id: string; delta: number; reason: "earn" | "earn_reversed" | "redeem" | "redeem_refund" | "review" | "adjust"; order_id?: string | null; review_id?: string | null; note?: string | null; created_at?: string };
-        Update: { id?: string; user_id?: string; delta?: number; reason?: "earn" | "earn_reversed" | "redeem" | "redeem_refund" | "review" | "adjust"; order_id?: string | null; review_id?: string | null; note?: string | null; created_at?: string };
+        Row: { id: string; user_id: string | null; phone: string | null; pos_sale_id: string | null; delta: number; reason: "earn" | "earn_reversed" | "redeem" | "redeem_refund" | "review" | "adjust"; order_id: string | null; review_id: string | null; note: string | null; created_at: string };
+        Insert: { id?: string; user_id?: string | null; phone?: string | null; pos_sale_id?: string | null; delta: number; reason: "earn" | "earn_reversed" | "redeem" | "redeem_refund" | "review" | "adjust"; order_id?: string | null; review_id?: string | null; note?: string | null; created_at?: string };
+        Update: { id?: string; user_id?: string | null; phone?: string | null; pos_sale_id?: string | null; delta?: number; reason?: "earn" | "earn_reversed" | "redeem" | "redeem_refund" | "review" | "adjust"; order_id?: string | null; review_id?: string | null; note?: string | null; created_at?: string };
         Relationships: [{ foreignKeyName: "points_ledger_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] }];
       };
       pos_sales: {
-        Row: { id: string; sale_number: string; customer_name: string; customer_phone: string; customer_address: string | null; subtotal: number; discount: number; total: number; payment_method: "cash" | "bkash" | "nagad" | "rocket"; trx_id: string | null; cash_received: number | null; note: string | null; status: "completed" | "voided"; created_by: string | null; created_at: string; voided_at: string | null; void_reason: string | null };
-        Insert: { id?: string; sale_number?: string; customer_name: string; customer_phone: string; customer_address?: string | null; subtotal: number; discount?: number; total: number; payment_method: "cash" | "bkash" | "nagad" | "rocket"; trx_id?: string | null; cash_received?: number | null; note?: string | null; status?: "completed" | "voided"; created_by?: string | null; created_at?: string; voided_at?: string | null; void_reason?: string | null };
-        Update: { id?: string; sale_number?: string; customer_name?: string; customer_phone?: string; customer_address?: string | null; subtotal?: number; discount?: number; total?: number; payment_method?: "cash" | "bkash" | "nagad" | "rocket"; trx_id?: string | null; cash_received?: number | null; note?: string | null; status?: "completed" | "voided"; created_by?: string | null; created_at?: string; voided_at?: string | null; void_reason?: string | null };
+        Row: { id: string; sale_number: string; customer_name: string; customer_phone: string | null; walk_in: boolean; points_used: number; points_earned: number; receipt_token: string; customer_address: string | null; subtotal: number; discount: number; total: number; payment_method: "cash" | "bkash" | "nagad" | "rocket"; trx_id: string | null; cash_received: number | null; note: string | null; status: "completed" | "voided"; created_by: string | null; created_at: string; voided_at: string | null; void_reason: string | null };
+        Insert: { id?: string; sale_number?: string; customer_name: string; customer_phone?: string | null; walk_in?: boolean; points_used?: number; points_earned?: number; receipt_token?: string; customer_address?: string | null; subtotal: number; discount?: number; total: number; payment_method: "cash" | "bkash" | "nagad" | "rocket"; trx_id?: string | null; cash_received?: number | null; note?: string | null; status?: "completed" | "voided"; created_by?: string | null; created_at?: string; voided_at?: string | null; void_reason?: string | null };
+        Update: { id?: string; sale_number?: string; customer_name?: string; customer_phone?: string | null; walk_in?: boolean; points_used?: number; points_earned?: number; receipt_token?: string; customer_address?: string | null; subtotal?: number; discount?: number; total?: number; payment_method?: "cash" | "bkash" | "nagad" | "rocket"; trx_id?: string | null; cash_received?: number | null; note?: string | null; status?: "completed" | "voided"; created_by?: string | null; created_at?: string; voided_at?: string | null; void_reason?: string | null };
         Relationships: [];
       };
       pos_sale_items: {
@@ -48,6 +48,12 @@ export type Database = {
         Insert: { id?: string; sale_id: string; variant_id?: string | null; product_id?: string | null; product_name: string; variant_options?: Json; barcode?: string | null; unit_price: number; quantity: number; line_total: number };
         Update: { id?: string; sale_id?: string; variant_id?: string | null; product_id?: string | null; product_name?: string; variant_options?: Json; barcode?: string | null; unit_price?: number; quantity?: number; line_total?: number };
         Relationships: [{ foreignKeyName: "pos_sale_items_sale_id_fkey"; columns: ["sale_id"]; isOneToOne: false; referencedRelation: "pos_sales"; referencedColumns: ["id"] }];
+      };
+      pos_cash_counts: {
+        Row: PosCashCount;
+        Insert: Partial<PosCashCount> & { business_date: string; cash_sales: number; cash_bills: number; expected: number; counted: number; difference: number };
+        Update: Partial<PosCashCount>;
+        Relationships: [];
       };
       sms_log: {
         Row: { id: string; phone: string; event: string; order_id: string | null; message: string; ok: boolean; error: string | null; created_at: string };
@@ -191,9 +197,9 @@ export type Database = {
         Relationships: [];
       };
       settings: {
-        Row: { cod_advance: "off" | "outside_dhaka" | "all"; max_print_colors: number; bkash_number: string | null; contact_email: string | null; contact_phone: string | null; facebook_url: string | null; free_shipping_over: number | null; id: number; nagad_number: string | null; payment_instructions: string; rocket_number: string | null; shipping_inside_dhaka: number; shipping_outside_dhaka: number; store_name: string; updated_at: string; gift_enabled: boolean; gift_wrap_fee: number; sms_enabled: boolean; sms_events: string[]; whatsapp_number: string | null; messenger_url: string | null; points_enabled: boolean; points_spend_per_point: number; points_review: number; points_max_pct: number };
-        Insert: { cod_advance?: "off" | "outside_dhaka" | "all"; max_print_colors?: number; bkash_number?: string | null; contact_email?: string | null; contact_phone?: string | null; facebook_url?: string | null; free_shipping_over?: number | null; id?: number; nagad_number?: string | null; payment_instructions?: string; rocket_number?: string | null; shipping_inside_dhaka?: number; shipping_outside_dhaka?: number; store_name?: string; updated_at?: string; gift_enabled?: boolean; gift_wrap_fee?: number; sms_enabled?: boolean; sms_events?: string[]; whatsapp_number?: string | null; messenger_url?: string | null; points_enabled?: boolean; points_spend_per_point?: number; points_review?: number; points_max_pct?: number };
-        Update: { cod_advance?: "off" | "outside_dhaka" | "all"; max_print_colors?: number; bkash_number?: string | null; contact_email?: string | null; contact_phone?: string | null; facebook_url?: string | null; free_shipping_over?: number | null; id?: number; nagad_number?: string | null; payment_instructions?: string; rocket_number?: string | null; shipping_inside_dhaka?: number; shipping_outside_dhaka?: number; store_name?: string; updated_at?: string; gift_enabled?: boolean; gift_wrap_fee?: number; sms_enabled?: boolean; sms_events?: string[]; whatsapp_number?: string | null; messenger_url?: string | null; points_enabled?: boolean; points_spend_per_point?: number; points_review?: number; points_max_pct?: number };
+        Row: { cod_advance: "off" | "outside_dhaka" | "all"; max_print_colors: number; bkash_number: string | null; contact_email: string | null; contact_phone: string | null; facebook_url: string | null; free_shipping_over: number | null; id: number; nagad_number: string | null; payment_instructions: string; rocket_number: string | null; shipping_inside_dhaka: number; shipping_outside_dhaka: number; store_name: string; updated_at: string; gift_enabled: boolean; gift_wrap_fee: number; sms_enabled: boolean; sms_events: string[]; whatsapp_number: string | null; messenger_url: string | null; points_enabled: boolean; points_spend_per_point: number; points_review: number; points_max_pct: number; pos_walkin_max: number | null };
+        Insert: { cod_advance?: "off" | "outside_dhaka" | "all"; max_print_colors?: number; bkash_number?: string | null; contact_email?: string | null; contact_phone?: string | null; facebook_url?: string | null; free_shipping_over?: number | null; id?: number; nagad_number?: string | null; payment_instructions?: string; rocket_number?: string | null; shipping_inside_dhaka?: number; shipping_outside_dhaka?: number; store_name?: string; updated_at?: string; gift_enabled?: boolean; gift_wrap_fee?: number; sms_enabled?: boolean; sms_events?: string[]; whatsapp_number?: string | null; messenger_url?: string | null; points_enabled?: boolean; points_spend_per_point?: number; points_review?: number; points_max_pct?: number; pos_walkin_max?: number | null };
+        Update: { cod_advance?: "off" | "outside_dhaka" | "all"; max_print_colors?: number; bkash_number?: string | null; contact_email?: string | null; contact_phone?: string | null; facebook_url?: string | null; free_shipping_over?: number | null; id?: number; nagad_number?: string | null; payment_instructions?: string; rocket_number?: string | null; shipping_inside_dhaka?: number; shipping_outside_dhaka?: number; store_name?: string; updated_at?: string; gift_enabled?: boolean; gift_wrap_fee?: number; sms_enabled?: boolean; sms_events?: string[]; whatsapp_number?: string | null; messenger_url?: string | null; points_enabled?: boolean; points_spend_per_point?: number; points_review?: number; points_max_pct?: number; pos_walkin_max?: number | null };
         Relationships: [];
       };
     };
@@ -201,9 +207,17 @@ export type Database = {
     Functions: {
       pos_lookup: {
         Args: { p_code: string };
-        Returns: { variant_id: string; product_id: string; product_name: string; options: Json; price: number; stock: number; image: string | null; barcode: string; available: boolean }[];
+        Returns: { variant_id: string; product_id: string; product_name: string; options: Json; price: number; stock: number; image: string | null; barcode: string; available: boolean; low_stock: number }[];
       };
-      pos_create_sale: { Args: { p: Json }; Returns: { sale_id: string; sale_number: string }[] };
+      pos_create_sale: { Args: { p: Json }; Returns: { sale_id: string; sale_number: string; receipt_token: string; points_earned: number; points_balance: number }[] };
+      pos_points_balance: { Args: { p_phone: string }; Returns: number };
+      pos_customer: { Args: { p_phone: string }; Returns: PosCustomer | null };
+      pos_public_receipt: { Args: { p_id: string; p_token: string }; Returns: Json | null };
+      pos_cash_day: { Args: { p_date: string }; Returns: { cash_sales: number; cash_bills: number } };
+      pos_save_cash_count: { Args: { p_date: string; p_opening: number; p_counted: number; p_note: string }; Returns: PosCashCount };
+      is_pos_user: { Args: never; Returns: boolean };
+      admin_set_staff: { Args: { p_email: string; p_on: boolean }; Returns: undefined };
+      admin_list_staff: { Args: never; Returns: { id: string; email: string; full_name: string | null }[] };
       pos_void_sale: { Args: { p_sale: string; p_reason: string }; Returns: undefined };
       pos_summary: {
         Args: { p_from: string; p_to: string };
@@ -277,7 +291,7 @@ export type Database = {
       payment_status: "unpaid" | "pending_verification" | "paid" | "rejected" | "refunded";
       review_status: "pending" | "approved" | "rejected";
       shipping_zone: "inside_dhaka" | "outside_dhaka";
-      user_role: "customer" | "admin" | "supplier";
+      user_role: "customer" | "admin" | "supplier" | "staff";
     };
     CompositeTypes: { [_ in never]: never };
   };
@@ -289,4 +303,19 @@ export type Enums<T extends keyof Database["public"]["Enums"]> = Database["publi
 export type OrderQuote = {
   subtotal: number; deal_name: string | null; deal_discount: number; coupon_discount: number; coupon_error: string | null;
   shipping: number; gift_fee: number; points_balance: number; points_max: number; points_used: number; total: number; earn_points: number;
+};
+
+export type PosCashCount = {
+  id: string; business_date: string; opening_float: number; cash_sales: number; cash_bills: number; expected: number;
+  counted: number; difference: number; note: string | null; created_by: string | null; created_at: string;
+};
+
+export type PosCustomer = {
+  name: string | null;
+  address: string | null;
+  has_account: boolean;
+  points: number;
+  counter: { count: number; total: number };
+  web: { count: number; total: number };
+  recent: { source: "counter" | "web"; number: string; at: string; total: number; status: string; items: string | null }[];
 };

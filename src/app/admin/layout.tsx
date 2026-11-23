@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, LogOut } from "lucide-react";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getSessionProfile, staffMayOpen } from "@/lib/supabase/server";
 import { logout } from "@/app/(shop)/(auth)/actions";
 import { Logo } from "@/components/ui";
 import { AdminNav } from "@/components/admin/admin-nav";
@@ -12,10 +13,16 @@ export const metadata: Metadata = { title: { default: "Admin", template: "%s · 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user, profile } = await getSessionProfile();
   if (!user) redirect("/login?next=/admin");
-  if (profile?.role !== "admin") redirect("/account");
+  const staff = profile?.role === "staff";
+  if (profile?.role !== "admin" && !staff) redirect("/account");
+  if (staff) {
+    // Counter staff only get the POS pages.
+    const path = (await headers()).get("x-pathname") ?? "";
+    if (!staffMayOpen(path)) redirect("/admin/pos");
+  }
 
   // Counts for the sidebar badges: things that are waiting on the admin.
-  const [pendingOrders, newRequests, pendingReviews, printedJobs] = await Promise.all([
+  const [pendingOrders, newRequests, pendingReviews, printedJobs] = staff ? [{ count: 0 }, { count: 0 }, { count: 0 }, { count: 0 }] : await Promise.all([
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("custom_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
     supabase.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending"),
@@ -32,15 +39,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr] print:block">
       <aside className="border-b border-line bg-white print:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between gap-2 p-4">
-          <Link href="/admin" aria-label="Admin home" className="flex items-center gap-2">
+          <Link href={staff ? "/admin/pos" : "/admin"} aria-label="Admin home" className="flex items-center gap-2">
             <Logo priority className="h-11" />
-            <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-soft uppercase">Admin</span>
+            <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-soft uppercase">{staff ? "Counter" : "Admin"}</span>
           </Link>
           <Link href="/" className="inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink lg:hidden">
             Store <ArrowUpRight className="size-3.5" />
           </Link>
         </div>
-        <AdminNav badges={badges} />
+        <AdminNav badges={badges} staff={staff} />
         <div className="mt-auto hidden border-t border-line p-4 lg:block">
           <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink">
             View store <ArrowUpRight className="size-3.5" />

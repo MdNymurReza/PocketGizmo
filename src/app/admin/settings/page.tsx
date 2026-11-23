@@ -41,6 +41,7 @@ export default async function SettingsPage() {
           points_spend_per_point: String(s.points_spend_per_point),
           points_review: String(s.points_review),
           points_max_pct: String(s.points_max_pct),
+          pos_walkin_max: s.pos_walkin_max?.toString() ?? "",
         }}
         status={{ smsReady: smsConfigured(), steadfastReady: steadfastConfigured(), smsEvents: SMS_EVENTS, smsLog: smsLog ?? [] }}
       />

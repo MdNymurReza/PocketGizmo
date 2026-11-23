@@ -16,6 +16,13 @@ const REASON: Record<string, string> = {
   review: "Review approved",
   adjust: "Adjusted by the shop",
 };
+// Points from buying at the shop counter.
+const POS_REASON: Record<string, string> = {
+  earn: "Earned at the shop",
+  earn_reversed: "Shop purchase returned",
+  redeem: "Used at the shop",
+  redeem_refund: "Returned from a shop purchase",
+};
 
 export default async function PointsPage() {
   const { supabase, user } = await getSessionProfile();
@@ -23,7 +30,7 @@ export default async function PointsPage() {
 
   const [{ data: balance }, { data: rows }, { data: s }] = await Promise.all([
     supabase.rpc("points_balance", { p_user: user.id }),
-    supabase.from("points_ledger").select("id, delta, reason, note, created_at, orders(order_number)").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100),
+    supabase.from("points_ledger").select("id, delta, reason, note, created_at, pos_sale_id, orders(order_number)").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100),
     supabase.from("settings").select("points_enabled, points_spend_per_point, points_review, points_max_pct").eq("id", 1).single(),
   ]);
   const points = Number(balance ?? 0);
@@ -64,7 +71,7 @@ export default async function PointsPage() {
             {rows.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-4 px-5 py-3">
                 <div className="min-w-0">
-                  <p className="font-medium">{REASON[r.reason] ?? r.reason}</p>
+                  <p className="font-medium">{(r.pos_sale_id && POS_REASON[r.reason]) || REASON[r.reason] || r.reason}</p>
                   <p className="text-xs text-ink-soft">
                     {formatDay(r.created_at)}
                     {r.orders?.order_number && (

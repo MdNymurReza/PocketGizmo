@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ScanLine } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { requirePosUser } from "@/lib/supabase/server";
+import { sellerNames } from "@/lib/pos-staff";
 import { Badge, Button, ButtonLink, Card, Input, PageTitle } from "@/components/ui";
 import { formatBDT, formatDate } from "@/lib/utils";
 import { posMethodLabel } from "@/lib/pos";
@@ -18,10 +19,10 @@ export default async function PosSalesPage({ searchParams }: { searchParams: Pro
   const to = sp.to && YMD.test(sp.to) && sp.to >= from ? sp.to : from > today ? from : today;
   const q = (sp.q ?? "").trim();
 
-  const supabase = await createClient();
+  const { supabase, isAdmin } = await requirePosUser();
   let query = supabase
     .from("pos_sales")
-    .select("id, sale_number, customer_name, customer_phone, total, discount, payment_method, status, created_at, pos_sale_items(quantity)")
+    .select("id, sale_number, customer_name, customer_phone, walk_in, total, discount, payment_method, status, created_at, created_by, pos_sale_items(quantity)")
     .gte("created_at", new Date(`${from}T00:00:00+06:00`).toISOString())
     .lte("created_at", new Date(`${to}T23:59:59.999+06:00`).toISOString())
     .order("created_at", { ascending: false })
@@ -32,6 +33,8 @@ export default async function PosSalesPage({ searchParams }: { searchParams: Pro
   }
   const { data: sales } = await query;
   const list = sales ?? [];
+  // Staff only see their own sales (database rule), so the seller column is for the admin.
+  const sellers = isAdmin ? await sellerNames(supabase, list.map((s) => s.created_by)) : null;
   const done = list.filter((s) => s.status === "completed");
   const revenue = done.reduce((n, s) => n + Number(s.total), 0);
   const items = done.reduce((n, s) => n + s.pos_sale_items.reduce((m, i) => m + i.quantity, 0), 0);
@@ -40,7 +43,7 @@ export default async function PosSalesPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageTitle action={<ButtonLink href="/admin/pos" variant="accent" size="sm"><ScanLine className="size-4" /> New sale</ButtonLink>}>Counter sales</PageTitle>
+      <PageTitle action={<ButtonLink href="/admin/pos" variant="accent" size="sm"><ScanLine className="size-4" /> New sale</ButtonLink>}>{isAdmin ? "Counter sales" : "My sales"}</PageTitle>
 
       <form className="mb-5 flex flex-wrap items-end gap-2">
         <label className="grid gap-1 text-xs text-ink-soft">From<Input type="date" name="from" defaultValue={from} className="w-40" /></label>
@@ -70,6 +73,7 @@ export default async function PosSalesPage({ searchParams }: { searchParams: Pro
               <th className="px-4 py-3 font-medium">Customer</th>
               <th className="px-4 py-3 font-medium">Payment</th>
               <th className="px-4 py-3 text-right font-medium">Total</th>
+              {sellers && <th className="px-4 py-3 font-medium">Sold by</th>}
               <th className="px-4 py-3 font-medium">Time</th>
             </tr>
           </thead>
@@ -80,9 +84,10 @@ export default async function PosSalesPage({ searchParams }: { searchParams: Pro
                   <Link href={`/admin/pos/sales/${s.id}`} className="font-medium hover:text-accent">{s.sale_number}</Link>
                   {s.status === "voided" && <Badge color="neutral" className="ml-2">Voided</Badge>}
                 </td>
-                <td className="px-4 py-3">{s.customer_name}<span className="block text-xs text-ink-soft">{s.customer_phone}</span></td>
+                <td className="px-4 py-3">{s.customer_name}<span className="block text-xs text-ink-soft">{s.customer_phone ?? (s.walk_in ? "Walk-in" : "")}</span></td>
                 <td className="px-4 py-3">{posMethodLabel(s.payment_method)}</td>
                 <td className={`px-4 py-3 text-right font-medium tabular-nums ${s.status === "voided" ? "line-through" : ""}`}>{formatBDT(s.total)}</td>
+                {sellers && <td className="px-4 py-3 text-xs text-ink-soft">{(s.created_by && sellers.get(s.created_by)) || "—"}</td>}
                 <td className="px-4 py-3 text-xs text-ink-soft">{formatDate(s.created_at)}</td>
               </tr>
             ))}

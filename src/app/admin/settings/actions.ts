@@ -42,6 +42,7 @@ const schema = z.object({
   points_spend_per_point: z.coerce.number().min(1, "Points: spend per point must be at least ৳1").max(100000),
   points_review: z.coerce.number().int().min(0).max(10000),
   points_max_pct: z.coerce.number().int().min(0).max(100),
+  pos_walkin_max: z.union([z.coerce.number().min(0).max(10_000_000), z.literal("")]).transform((v) => (v === "" ? null : Number(v))),
 });
 
 export type SettingsInput = z.input<typeof schema>;

@@ -49,3 +49,15 @@ export async function requireAdmin() {
   if (ctx.profile?.role !== "admin") throw new Error("Not authorized");
   return ctx;
 }
+
+/** Throws unless the caller can use the counter (POS): an admin or a staff account. */
+export async function requirePosUser() {
+  const ctx = await getSessionProfile();
+  const role = ctx.profile?.role;
+  if (role !== "admin" && role !== "staff") throw new Error("Not authorized");
+  return { ...ctx, isAdmin: role === "admin" };
+}
+
+/** Admin pages a staff account may open: the counter, their own sales and the cash count. */
+export const staffMayOpen = (path: string) =>
+  path === "/admin/pos" || path === "/admin/pos/cash" || path === "/admin/pos/sales" || path.startsWith("/admin/pos/sales/");

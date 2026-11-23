@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { BadgePercent, BarChart3, Barcode, Boxes, ScanLine, CalendarHeart, FileText, Package, Palette, PenTool, Printer, ReceiptText, Settings, Star, Store, Tags, TicketPercent } from "lucide-react";
+import { BadgePercent, BarChart3, Barcode, Boxes, Coins, History, ScanLine, CalendarHeart, FileText, Package, Palette, PenTool, Printer, ReceiptText, Settings, Star, Store, Tags, TicketPercent } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const GROUPS = [
@@ -43,18 +43,31 @@ const GROUPS = [
   },
 ] as const;
 
+/** What counter staff see: selling, their own sales and the cash count. */
+const STAFF_GROUPS = [
+  {
+    label: "Counter",
+    links: [
+      { href: "/admin/pos", label: "New sale", icon: ScanLine, exact: true },
+      { href: "/admin/pos/sales", label: "My sales", icon: History },
+      { href: "/admin/pos/cash", label: "Cash count", icon: Coins },
+    ],
+  },
+] as const;
+
 /** Admin menu, grouped by job. A sidebar on desktop, a scrollable row on mobile. */
-export function AdminNav({ badges = {} }: { badges?: Record<string, number> }) {
+export function AdminNav({ badges = {}, staff = false }: { badges?: Record<string, number>; staff?: boolean }) {
   const path = usePathname();
+  const groups: readonly { label: string | null; links: readonly { href: string; label: string; icon: typeof ScanLine; exact?: boolean }[] }[] = staff ? STAFF_GROUPS : GROUPS;
   return (
     <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:gap-0 lg:overflow-visible">
-      {GROUPS.map((group, gi) => (
+      {groups.map((group, gi) => (
         <div key={gi} className="flex shrink-0 gap-1 lg:flex-col lg:gap-0.5" role="group" aria-label={group.label ?? undefined}>
           {group.label && (
             <p className="hidden px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wider text-ink-soft/80 uppercase lg:block">{group.label}</p>
           )}
           {group.links.map(({ href, label, icon: Icon, ...rest }) => {
-            const active = "exact" in rest ? path === href : path.startsWith(href);
+            const active = rest.exact ? path === href : path.startsWith(href);
             const badge = badges[href] ?? 0;
             return (
               <Link

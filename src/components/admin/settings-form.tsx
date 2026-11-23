@@ -31,6 +31,7 @@ type Values = {
   points_spend_per_point: string;
   points_review: string;
   points_max_pct: string;
+  pos_walkin_max: string;
 };
 
 type Status = {
@@ -201,6 +202,17 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
           </Field>
           <Field label="Points can pay up to (% of the order)">
             <Input type="number" min={0} max={100} value={v.points_max_pct} onChange={set("points_max_pct")} disabled={!v.points_enabled} />
+          </Field>
+        </div>
+        <p className="mt-3 text-xs text-ink-soft">Counter (POS) sales earn points straight away when you enter the customer&apos;s number.</p>
+      </Card>
+
+      <Card>
+        <h2 className="font-semibold">Counter (POS)</h2>
+        <p className="mt-1 text-sm text-ink-soft">Walk-in sales skip the customer&apos;s name and number. Bigger bills still need a phone number, so you know who bought.</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Field label="Walk-in sales allowed up to (৳)" hint="Leave empty for no limit">
+            <Input type="number" min={0} value={v.pos_walkin_max} onChange={set("pos_walkin_max")} />
           </Field>
         </div>
       </Card>

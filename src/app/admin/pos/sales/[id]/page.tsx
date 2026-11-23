@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Download, Receipt } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { requirePosUser } from "@/lib/supabase/server";
+import { sellerNames } from "@/lib/pos-staff";
 import { Badge, Card } from "@/components/ui";
 import { PosSaleActions } from "@/components/admin/pos-sale-actions";
-import { posMethodLabel } from "@/lib/pos";
+import { posMethodLabel, posReceiptLink } from "@/lib/pos";
 import { smsConfigured } from "@/lib/sms";
 import { formatBDT, formatDate, variantLabel } from "@/lib/utils";
 
@@ -13,16 +14,20 @@ export const metadata: Metadata = { title: "Counter sale" };
 
 export default async function PosSalePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
-  const { data: s } = await supabase.from("pos_sales").select("*, pos_sale_items(*)").eq("id", id).maybeSingle();
+  const { supabase, isAdmin } = await requirePosUser();
+  const [{ data: s }, { data: st }] = await Promise.all([
+    supabase.from("pos_sales").select("*, pos_sale_items(*)").eq("id", id).maybeSingle(),
+    supabase.from("settings").select("store_name").eq("id", 1).single(),
+  ]);
   if (!s) notFound();
+  const seller = isAdmin && s.created_by ? (await sellerNames(supabase, [s.created_by])).get(s.created_by) : null;
   const voided = s.status === "voided";
   const receipt = `/api/pos-receipt/${s.id}`;
 
   return (
     <>
       <Link href="/admin/pos/sales" className="mb-4 inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink">
-        <ChevronLeft className="size-4" /> Counter sales
+        <ChevronLeft className="size-4" /> {isAdmin ? "Counter sales" : "My sales"}
       </Link>
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{s.sale_number}</h1>
@@ -55,6 +60,7 @@ export default async function PosSalePage({ params }: { params: Promise<{ id: st
           <dl className="grid gap-2 border-t border-line px-5 py-4 text-sm">
             <Row label="Subtotal" value={formatBDT(s.subtotal)} />
             {Number(s.discount) > 0 && <Row label="Discount" value={`−${formatBDT(s.discount)}`} />}
+            {s.points_used > 0 && <Row label={`Points used (${s.points_used})`} value={`−${formatBDT(s.points_used)}`} />}
             <div className="flex justify-between border-t border-line pt-2 text-base font-semibold">
               <dt>Total</dt>
               <dd className={voided ? "line-through tabular-nums" : "tabular-nums"}>{formatBDT(s.total)}</dd>
@@ -74,7 +80,12 @@ export default async function PosSalePage({ params }: { params: Promise<{ id: st
           <Card className="text-sm">
             <h2 className="font-semibold">Customer</h2>
             <p className="mt-2">{s.customer_name}</p>
-            <a href={`tel:${s.customer_phone}`} className="text-accent hover:underline">{s.customer_phone}</a>
+            {s.customer_phone ? (
+              <a href={`tel:${s.customer_phone}`} className="text-accent hover:underline">{s.customer_phone}</a>
+            ) : (
+              <p className="text-ink-soft">Walk-in, no number</p>
+            )}
+            {s.points_earned > 0 && <p className="mt-1 text-ink-soft">Earned {s.points_earned} points{s.status === "voided" && " (taken back)"}</p>}
             {s.customer_address && <p className="mt-1 text-ink-soft">{s.customer_address}</p>}
             <h2 className="mt-5 font-semibold">Payment</h2>
             <p className="mt-2">
@@ -87,6 +98,7 @@ export default async function PosSalePage({ params }: { params: Promise<{ id: st
               </p>
             )}
             {s.note && <p className="mt-3 rounded-md bg-surface p-3 text-ink-soft">{s.note}</p>}
+            {seller && <p className="mt-3 text-ink-soft">Sold by {seller}</p>}
           </Card>
           {voided ? (
             <Card className="text-sm">
@@ -98,7 +110,12 @@ export default async function PosSalePage({ params }: { params: Promise<{ id: st
               <p className="mt-1 text-ink-soft">The items went back into stock.</p>
             </Card>
           ) : (
-            <PosSaleActions id={s.id} smsReady={smsConfigured()} />
+            <PosSaleActions
+              id={s.id}
+              smsReady={smsConfigured() && !!s.customer_phone}
+              canVoid={isAdmin}
+              whatsapp={{ phone: s.customer_phone, store: st?.store_name ?? "PocketGizmo", number: s.sale_number, total: Number(s.total), link: posReceiptLink(s.id, s.receipt_token) }}
+            />
           )}
         </div>
       </div>

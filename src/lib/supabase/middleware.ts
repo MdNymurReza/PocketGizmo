@@ -34,5 +34,13 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   // Admin role is enforced in the admin layout and in every admin action / RLS.
+  // The layout needs the path to keep staff accounts inside the counter pages.
+  if (path.startsWith("/admin")) {
+    const headers = new Headers(request.headers);
+    headers.set("x-pathname", path);
+    const res = NextResponse.next({ request: { headers } });
+    response.cookies.getAll().forEach((c) => res.cookies.set(c));
+    return res;
+  }
   return response;
 }

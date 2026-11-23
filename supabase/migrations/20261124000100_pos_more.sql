@@ -75,7 +75,8 @@ begin
 end $$;
 
 ------------------------------------------------------------------ complete a sale
-create or replace function pos_create_sale(p jsonb)
+drop function if exists pos_create_sale(jsonb);
+create function pos_create_sale(p jsonb)
 returns table (sale_id uuid, sale_number text, receipt_token uuid, points_earned integer, points_balance integer)
 language plpgsql security definer set search_path = public as $$
 declare
@@ -129,7 +130,7 @@ begin
   end if;
 
   if v_walk and s.pos_walkin_max is not null and v_sub - v_disc - v_points > s.pos_walkin_max and v_phone is null then
-    raise exception 'Bills over Tk % need the customer''s name and phone', s.pos_walkin_max;
+    raise exception 'Bills over Tk % need the customer''s name and phone', to_char(s.pos_walkin_max, 'FM999,999,990');
   end if;
 
   if v_phone is not null and s.points_enabled then
