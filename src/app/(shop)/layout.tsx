@@ -2,6 +2,8 @@ import { SiteHeader } from "@/components/shop/site-header";
 import { SiteFooter } from "@/components/shop/site-footer";
 import { ChatButton } from "@/components/shop/chat-button";
 import { getStoreSettings } from "@/lib/store-settings";
+import { Suspense } from "react";
+import { FbPixel } from "@/components/shop/fb-pixel";
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const store = await getStoreSettings();
@@ -19,6 +21,11 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       </main>
       <SiteFooter />
       <ChatButton whatsapp={store.whatsappLink} messenger={store.messengerLink} />
+      {store.pixelId && (
+        <Suspense fallback={null}>
+          <FbPixel pixelId={store.pixelId} />
+        </Suspense>
+      )}
     </div>
   );
 }

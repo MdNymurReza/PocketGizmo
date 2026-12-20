@@ -7,7 +7,7 @@ export const getStoreSettings = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("settings")
-    .select("store_name, shipping_inside_dhaka, shipping_outside_dhaka, free_shipping_over, contact_phone, contact_email, facebook_url, cod_advance, whatsapp_number, messenger_url")
+    .select("store_name, shipping_inside_dhaka, shipping_outside_dhaka, free_shipping_over, contact_phone, contact_email, facebook_url, cod_advance, whatsapp_number, messenger_url, fb_pixel_id")
     .eq("id", 1)
     .single();
   return {
@@ -21,6 +21,7 @@ export const getStoreSettings = cache(async () => {
     codAdvance: data?.cod_advance ?? "off",
     whatsappLink: whatsappLink(data?.whatsapp_number || data?.contact_phone),
     messengerLink: messengerLink(data?.messenger_url || data?.facebook_url),
+    pixelId: data?.fb_pixel_id ?? null,
   };
 });
 

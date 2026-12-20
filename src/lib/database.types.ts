@@ -7,6 +7,48 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "14.18" };
   public: {
     Tables: {
+      stamp_rewards: {
+        Row: { id: string; label: string; kind: StampRewardKind; value: number; weight: number; color: string | null; active: boolean; sort_order: number; created_at: string };
+        Insert: { id?: string; label: string; kind: StampRewardKind; value?: number; weight?: number; color?: string | null; active?: boolean; sort_order?: number; created_at?: string };
+        Update: { id?: string; label?: string; kind?: StampRewardKind; value?: number; weight?: number; color?: string | null; active?: boolean; sort_order?: number; created_at?: string };
+        Relationships: [];
+      };
+      stamp_batches: {
+        Row: { id: string; label: string | null; product_id: string | null; count: number; created_by: string | null; created_at: string };
+        Insert: { id?: string; label?: string | null; product_id?: string | null; count: number; created_by?: string | null; created_at?: string };
+        Update: { id?: string; label?: string | null; product_id?: string | null; count?: number; created_by?: string | null; created_at?: string };
+        Relationships: [{ foreignKeyName: "stamp_batches_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] }];
+      };
+      stamp_cards: {
+        Row: { id: string; token: string; phone: string; name: string | null; needed: number; stamps: number; status: StampCardStatus; reward_id: string | null; reward_label: string | null; reward_kind: string | null; reward_value: number | null; claim_code: string | null; coupon_id: string | null; won_at: string | null; claimed_at: string | null; claimed_by: string | null; created_at: string; updated_at: string };
+        Insert: { id?: string; phone: string; needed: number };
+        Update: { name?: string | null };
+        Relationships: [];
+      };
+      stamp_codes: {
+        Row: { id: string; code: string; batch_id: string | null; created_at: string; used_at: string | null; card_id: string | null; used_phone: string | null; used_via: "scan" | "staff" | null; used_by: string | null };
+        Insert: { id?: string; code: string; batch_id?: string | null };
+        Update: { used_at?: string | null };
+        Relationships: [];
+      };
+      stamp_scans: {
+        Row: { id: string; code: string | null; code_id: string | null; phone: string | null; card_id: string | null; result: string; via: string; staff: string | null; note: string | null; created_at: string };
+        Insert: { id?: string; result: string };
+        Update: { note?: string | null };
+        Relationships: [];
+      };
+      courier_events: {
+        Row: { id: string; order_id: string | null; courier: string; consignment_id: string | null; event: string; detail: Json; created_at: string };
+        Insert: { id?: string; order_id?: string | null; courier: string; consignment_id?: string | null; event: string; detail?: Json; created_at?: string };
+        Update: { id?: string; order_id?: string | null; courier?: string; consignment_id?: string | null; event?: string; detail?: Json; created_at?: string };
+        Relationships: [];
+      };
+      checkout_drafts: {
+        Row: { id: string; key: string; name: string | null; phone: string; district: string | null; area: string | null; items: Json; item_count: number; value: number; created_at: string; updated_at: string; contacted_at: string | null; sms_sent_at: string | null; dismissed_at: string | null };
+        Insert: { id?: string; key: string; name?: string | null; phone: string; district?: string | null; area?: string | null; items?: Json; item_count?: number; value?: number; created_at?: string; updated_at?: string; contacted_at?: string | null; sms_sent_at?: string | null; dismissed_at?: string | null };
+        Update: { id?: string; key?: string; name?: string | null; phone?: string; district?: string | null; area?: string | null; items?: Json; item_count?: number; value?: number; created_at?: string; updated_at?: string; contacted_at?: string | null; sms_sent_at?: string | null; dismissed_at?: string | null };
+        Relationships: [];
+      };
       deals: {
         Row: { id: string; name: string; kind: E["deal_kind"]; buy_qty: number | null; get_qty: number | null; bundle_qty: number | null; bundle_price: number | null; category_id: string | null; product_ids: string[]; starts_at: string | null; ends_at: string | null; active: boolean; created_at: string };
         Insert: { id?: string; name: string; kind: E["deal_kind"]; buy_qty?: number | null; get_qty?: number | null; bundle_qty?: number | null; bundle_price?: number | null; category_id?: string | null; product_ids?: string[]; starts_at?: string | null; ends_at?: string | null; active?: boolean; created_at?: string };
@@ -131,9 +173,9 @@ export type Database = {
         ];
       };
       orders: {
-        Row: { advance_amount: number; advance_method: E["payment_method"] | null; advance_status: "none" | "pending" | "verified" | "rejected"; coupon_code: string | null; coupon_id: string | null; courier: string | null; created_at: string; customer_email: string | null; customer_name: string; customer_phone: string; discount: number; id: string; note: string | null; order_number: string; payment_method: E["payment_method"]; payment_status: E["payment_status"]; sender_number: string | null; ship_area: string; ship_district: string; ship_line: string; ship_zone: E["shipping_zone"]; shipping_fee: number; status: E["order_status"]; subtotal: number; total: number; tracking_code: string | null; tracking_token: string; trx_id: string | null; updated_at: string; user_id: string | null; print_queued_at: string | null; deal_id: string | null; deal_name: string | null; deal_discount: number; gift_wrap: boolean; gift_message: string | null; gift_hide_prices: boolean; gift_fee: number; points_used: number; points_discount: number; consignment_id: string | null };
-        Insert: { advance_amount?: number; advance_method?: E["payment_method"] | null; advance_status?: "none" | "pending" | "verified" | "rejected"; coupon_code?: string | null; coupon_id?: string | null; courier?: string | null; created_at?: string; customer_email?: string | null; customer_name: string; customer_phone: string; discount?: number; id?: string; note?: string | null; order_number?: string; payment_method: E["payment_method"]; payment_status: E["payment_status"]; sender_number?: string | null; ship_area: string; ship_district: string; ship_line: string; ship_zone: E["shipping_zone"]; shipping_fee: number; status?: E["order_status"]; subtotal: number; total: number; tracking_code?: string | null; tracking_token?: string; trx_id?: string | null; updated_at?: string; user_id?: string | null; print_queued_at?: string | null; deal_id?: string | null; deal_name?: string | null; deal_discount?: number; gift_wrap?: boolean; gift_message?: string | null; gift_hide_prices?: boolean; gift_fee?: number; points_used?: number; points_discount?: number; consignment_id?: string | null };
-        Update: { advance_amount?: number; advance_method?: E["payment_method"] | null; advance_status?: "none" | "pending" | "verified" | "rejected"; coupon_code?: string | null; coupon_id?: string | null; courier?: string | null; created_at?: string; customer_email?: string | null; customer_name?: string; customer_phone?: string; discount?: number; id?: string; note?: string | null; order_number?: string; payment_method?: E["payment_method"]; payment_status?: E["payment_status"]; sender_number?: string | null; ship_area?: string; ship_district?: string; ship_line?: string; ship_zone?: E["shipping_zone"]; shipping_fee?: number; status?: E["order_status"]; subtotal?: number; total?: number; tracking_code?: string | null; tracking_token?: string; trx_id?: string | null; updated_at?: string; user_id?: string | null; print_queued_at?: string | null; deal_id?: string | null; deal_name?: string | null; deal_discount?: number; gift_wrap?: boolean; gift_message?: string | null; gift_hide_prices?: boolean; gift_fee?: number; points_used?: number; points_discount?: number; consignment_id?: string | null };
+        Row: { advance_amount: number; advance_method: E["payment_method"] | null; advance_status: "none" | "pending" | "verified" | "rejected"; coupon_code: string | null; coupon_id: string | null; courier: string | null; created_at: string; customer_email: string | null; customer_name: string; customer_phone: string; discount: number; id: string; note: string | null; order_number: string; payment_method: E["payment_method"]; payment_status: E["payment_status"]; sender_number: string | null; ship_area: string; ship_district: string; ship_line: string; ship_zone: E["shipping_zone"]; shipping_fee: number; status: E["order_status"]; subtotal: number; total: number; tracking_code: string | null; tracking_token: string; trx_id: string | null; updated_at: string; user_id: string | null; print_queued_at: string | null; deal_id: string | null; deal_name: string | null; deal_discount: number; gift_wrap: boolean; gift_message: string | null; gift_hide_prices: boolean; gift_fee: number; points_used: number; points_discount: number; consignment_id: string | null; returned_at: string | null; delivery_attempts: number };
+        Insert: { advance_amount?: number; advance_method?: E["payment_method"] | null; advance_status?: "none" | "pending" | "verified" | "rejected"; coupon_code?: string | null; coupon_id?: string | null; courier?: string | null; created_at?: string; customer_email?: string | null; customer_name: string; customer_phone: string; discount?: number; id?: string; note?: string | null; order_number?: string; payment_method: E["payment_method"]; payment_status: E["payment_status"]; sender_number?: string | null; ship_area: string; ship_district: string; ship_line: string; ship_zone: E["shipping_zone"]; shipping_fee: number; status?: E["order_status"]; subtotal: number; total: number; tracking_code?: string | null; tracking_token?: string; trx_id?: string | null; updated_at?: string; user_id?: string | null; print_queued_at?: string | null; deal_id?: string | null; deal_name?: string | null; deal_discount?: number; gift_wrap?: boolean; gift_message?: string | null; gift_hide_prices?: boolean; gift_fee?: number; points_used?: number; points_discount?: number; consignment_id?: string | null; returned_at?: string | null; delivery_attempts?: number };
+        Update: { advance_amount?: number; advance_method?: E["payment_method"] | null; advance_status?: "none" | "pending" | "verified" | "rejected"; coupon_code?: string | null; coupon_id?: string | null; courier?: string | null; created_at?: string; customer_email?: string | null; customer_name?: string; customer_phone?: string; discount?: number; id?: string; note?: string | null; order_number?: string; payment_method?: E["payment_method"]; payment_status?: E["payment_status"]; sender_number?: string | null; ship_area?: string; ship_district?: string; ship_line?: string; ship_zone?: E["shipping_zone"]; shipping_fee?: number; status?: E["order_status"]; subtotal?: number; total?: number; tracking_code?: string | null; tracking_token?: string; trx_id?: string | null; updated_at?: string; user_id?: string | null; print_queued_at?: string | null; deal_id?: string | null; deal_name?: string | null; deal_discount?: number; gift_wrap?: boolean; gift_message?: string | null; gift_hide_prices?: boolean; gift_fee?: number; points_used?: number; points_discount?: number; consignment_id?: string | null; returned_at?: string | null; delivery_attempts?: number };
         Relationships: [
           { foreignKeyName: "orders_coupon_id_fkey"; columns: ["coupon_id"]; isOneToOne: false; referencedRelation: "coupons"; referencedColumns: ["id"] },
         ];
@@ -197,9 +239,9 @@ export type Database = {
         Relationships: [];
       };
       settings: {
-        Row: { cod_advance: "off" | "outside_dhaka" | "all"; max_print_colors: number; bkash_number: string | null; contact_email: string | null; contact_phone: string | null; facebook_url: string | null; free_shipping_over: number | null; id: number; nagad_number: string | null; payment_instructions: string; rocket_number: string | null; shipping_inside_dhaka: number; shipping_outside_dhaka: number; store_name: string; updated_at: string; gift_enabled: boolean; gift_wrap_fee: number; sms_enabled: boolean; sms_events: string[]; whatsapp_number: string | null; messenger_url: string | null; points_enabled: boolean; points_spend_per_point: number; points_review: number; points_max_pct: number; pos_walkin_max: number | null };
-        Insert: { cod_advance?: "off" | "outside_dhaka" | "all"; max_print_colors?: number; bkash_number?: string | null; contact_email?: string | null; contact_phone?: string | null; facebook_url?: string | null; free_shipping_over?: number | null; id?: number; nagad_number?: string | null; payment_instructions?: string; rocket_number?: string | null; shipping_inside_dhaka?: number; shipping_outside_dhaka?: number; store_name?: string; updated_at?: string; gift_enabled?: boolean; gift_wrap_fee?: number; sms_enabled?: boolean; sms_events?: string[]; whatsapp_number?: string | null; messenger_url?: string | null; points_enabled?: boolean; points_spend_per_point?: number; points_review?: number; points_max_pct?: number; pos_walkin_max?: number | null };
-        Update: { cod_advance?: "off" | "outside_dhaka" | "all"; max_print_colors?: number; bkash_number?: string | null; contact_email?: string | null; contact_phone?: string | null; facebook_url?: string | null; free_shipping_over?: number | null; id?: number; nagad_number?: string | null; payment_instructions?: string; rocket_number?: string | null; shipping_inside_dhaka?: number; shipping_outside_dhaka?: number; store_name?: string; updated_at?: string; gift_enabled?: boolean; gift_wrap_fee?: number; sms_enabled?: boolean; sms_events?: string[]; whatsapp_number?: string | null; messenger_url?: string | null; points_enabled?: boolean; points_spend_per_point?: number; points_review?: number; points_max_pct?: number; pos_walkin_max?: number | null };
+        Row: { cod_advance: "off" | "outside_dhaka" | "all"; max_print_colors: number; bkash_number: string | null; contact_email: string | null; contact_phone: string | null; facebook_url: string | null; free_shipping_over: number | null; id: number; nagad_number: string | null; payment_instructions: string; rocket_number: string | null; shipping_inside_dhaka: number; shipping_outside_dhaka: number; store_name: string; updated_at: string; gift_enabled: boolean; gift_wrap_fee: number; sms_enabled: boolean; sms_events: string[]; whatsapp_number: string | null; messenger_url: string | null; points_enabled: boolean; points_spend_per_point: number; points_review: number; points_max_pct: number; pos_walkin_max: number | null; fb_pixel_id: string | null; stamps_enabled: boolean; stamps_needed: number };
+        Insert: { cod_advance?: "off" | "outside_dhaka" | "all"; max_print_colors?: number; bkash_number?: string | null; contact_email?: string | null; contact_phone?: string | null; facebook_url?: string | null; free_shipping_over?: number | null; id?: number; nagad_number?: string | null; payment_instructions?: string; rocket_number?: string | null; shipping_inside_dhaka?: number; shipping_outside_dhaka?: number; store_name?: string; updated_at?: string; gift_enabled?: boolean; gift_wrap_fee?: number; sms_enabled?: boolean; sms_events?: string[]; whatsapp_number?: string | null; messenger_url?: string | null; points_enabled?: boolean; points_spend_per_point?: number; points_review?: number; points_max_pct?: number; pos_walkin_max?: number | null; fb_pixel_id?: string | null; stamps_enabled?: boolean; stamps_needed?: number };
+        Update: { cod_advance?: "off" | "outside_dhaka" | "all"; max_print_colors?: number; bkash_number?: string | null; contact_email?: string | null; contact_phone?: string | null; facebook_url?: string | null; free_shipping_over?: number | null; id?: number; nagad_number?: string | null; payment_instructions?: string; rocket_number?: string | null; shipping_inside_dhaka?: number; shipping_outside_dhaka?: number; store_name?: string; updated_at?: string; gift_enabled?: boolean; gift_wrap_fee?: number; sms_enabled?: boolean; sms_events?: string[]; whatsapp_number?: string | null; messenger_url?: string | null; points_enabled?: boolean; points_spend_per_point?: number; points_review?: number; points_max_pct?: number; pos_walkin_max?: number | null; fb_pixel_id?: string | null; stamps_enabled?: boolean; stamps_needed?: number };
         Relationships: [];
       };
     };
@@ -227,7 +269,23 @@ export type Database = {
           top_items: { name: string; quantity: number; revenue: number }[];
         };
       };
-      admin_phone_stats: { Args: { p_phones: string[] }; Returns: { phone: string; total: number; delivered: number; cancelled: number; blocked: boolean; block_reason: string | null }[] };
+      admin_phone_stats: { Args: { p_phones: string[] }; Returns: { phone: string; total: number; delivered: number; cancelled: number; returned: number; pos_count: number; blocked: boolean; block_reason: string | null }[] };
+      stamp_collect: { Args: { p_code: string; p_phone: string; p_name: string }; Returns: Json };
+      stamp_code_status: { Args: { p_code: string }; Returns: "disabled" | "invalid" | "used" | "unused" };
+      stamp_card: { Args: { p_token: string }; Returns: Json };
+      stamp_spin: { Args: { p_token: string }; Returns: Json };
+      stamp_give: { Args: { p_phone: string; p_name: string; p_code: string; p_note: string }; Returns: Json };
+      stamp_verify: { Args: { p_code: string }; Returns: Json };
+      stamp_mark_claimed: { Args: { p_claim_code: string }; Returns: undefined };
+      admin_stamp_batch: { Args: { p_label: string; p_count: number; p_product: string | null }; Returns: string };
+      admin_stamp_summary: { Args: never; Returns: Json };
+      admin_webhook_key: { Args: { p_rotate?: boolean }; Returns: string };
+      carrybee_webhook: { Args: { p_key: string; p_event: string; p_consignment: string | null; p_merchant_order: string | null; p_reason: string | null; p_amount: number | null }; Returns: Json };
+      webhook_log_sms: { Args: { p_key: string; p_order: string; p_phone: string; p_event: string; p_message: string; p_ok: boolean; p_error: string }; Returns: undefined };
+      save_checkout_draft: { Args: { p_key: string; p_name: string; p_phone: string; p_district: string; p_area: string; p_items: Json }; Returns: undefined };
+      clear_checkout_draft: { Args: { p_key: string }; Returns: undefined };
+      admin_abandoned_checkouts: { Args: { p_days?: number }; Returns: AbandonedCheckout[] };
+      admin_restock_forecast: { Args: { p_days?: number }; Returns: RestockRow[] };
       admin_adjust_stock: { Args: { p_delta: number; p_note: string; p_reason: E["inventory_reason"]; p_variant: string }; Returns: number };
       admin_set_order_status: { Args: { p_note: string; p_order: string; p_status: E["order_status"] }; Returns: undefined };
       admin_list_suppliers: { Args: never; Returns: { id: string; email: string; full_name: string | null }[] };
@@ -319,3 +377,16 @@ export type PosCustomer = {
   web: { count: number; total: number };
   recent: { source: "counter" | "web"; number: string; at: string; total: number; status: string; items: string | null }[];
 };
+
+export type DraftItem = { variant_id: string; name: string; options: Record<string, string>; qty: number; price: number; slug: string };
+export type AbandonedCheckout = {
+  id: string; name: string | null; phone: string; district: string | null; area: string | null; items: DraftItem[]; item_count: number; value: number;
+  created_at: string; updated_at: string; contacted_at: string | null; sms_sent_at: string | null; dismissed_at: string | null; recovered_order: string | null;
+};
+export type RestockRow = {
+  variant_id: string; product_id: string; product_name: string; options: Record<string, string>; sku: string | null; stock: number; low_stock_threshold: number;
+  sold: number; per_day: number; days_left: number | null;
+};
+
+export type StampRewardKind = "gift" | "percent" | "fixed" | "none";
+export type StampCardStatus = "collecting" | "ready" | "won" | "claimed";

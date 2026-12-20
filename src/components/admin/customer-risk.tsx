@@ -7,8 +7,9 @@ import { setAdvanceStatus, setPhoneBlocked } from "@/app/admin/orders/actions";
 import { Badge, Button, Card, Input } from "@/components/ui";
 import { ADVANCE_STATUS_COLOR, ADVANCE_STATUS_LABEL } from "@/lib/orders";
 import { PAYMENT_LABEL, formatBDT } from "@/lib/utils";
+import { riskOf, type PhoneStats } from "@/lib/risk";
 
-export type PhoneStats = { total: number; delivered: number; cancelled: number; blocked: boolean; block_reason: string | null };
+export type { PhoneStats };
 
 /** How risky is this customer? Order history by phone, plus block/unblock. */
 export function CustomerRisk({ orderId, phone, stats }: { orderId: string; phone: string; stats: PhoneStats }) {
@@ -16,7 +17,8 @@ export function CustomerRisk({ orderId, phone, stats }: { orderId: string; phone
   const [reason, setReason] = useState("");
   const [copied, setCopied] = useState(false);
   const previous = Math.max(0, stats.total - 1); // excluding this order
-  const risky = stats.cancelled > 0 || stats.blocked;
+  const risk = riskOf(stats);
+  const risky = risk.level === "risky" || risk.level === "blocked" || risk.level === "caution";
 
   const toggle = (block: boolean) =>
     start(async () => {
@@ -33,20 +35,21 @@ export function CustomerRisk({ orderId, phone, stats }: { orderId: string; phone
           {risky ? <ShieldAlert className="size-4 text-danger" /> : <ShieldCheck className="size-4 text-success" />}
           Customer check
         </h2>
-        {stats.blocked && <Badge color="danger">Blocked</Badge>}
+        <Badge color={risk.color}>
+          {risk.label}
+          {risk.rate !== null && risk.level !== "blocked" ? ` · ${risk.rate}% accepted` : ""}
+        </Badge>
       </div>
 
-      <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+      <dl className="mt-4 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
         <Stat label="Other orders" value={previous} />
         <Stat label="Delivered" value={stats.delivered} tone={stats.delivered > 0 ? "text-success" : undefined} />
+        <Stat label="Refused / returned" value={stats.returned} tone={stats.returned > 0 ? "text-danger" : undefined} />
         <Stat label="Cancelled" value={stats.cancelled} tone={stats.cancelled > 0 ? "text-danger" : undefined} />
       </dl>
       <p className="mt-3 text-xs text-ink-soft">
-        {stats.cancelled > 0
-          ? "This number has cancelled orders before. Consider calling to confirm, or asking for an advance."
-          : previous === 0
-            ? "First order from this number."
-            : "No cancellations from this number."}
+        {risk.advice}
+        {stats.pos_count > 0 && <span className="mt-1 block">Has also bought {stats.pos_count} time(s) at the counter.</span>}
         {stats.blocked && stats.block_reason && <span className="mt-1 block">Block reason: {stats.block_reason}</span>}
       </p>
 

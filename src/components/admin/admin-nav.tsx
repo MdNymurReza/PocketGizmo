@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { BadgePercent, BarChart3, Barcode, Boxes, Coins, History, ScanLine, CalendarHeart, FileText, Package, Palette, PenTool, Printer, ReceiptText, Settings, Star, Store, Tags, TicketPercent } from "lucide-react";
+import { BadgePercent, BarChart3, ShoppingCart, TrendingUp, Stamp, Barcode, Boxes, Coins, History, ScanLine, CalendarHeart, FileText, Package, Palette, PenTool, Printer, ReceiptText, Settings, Star, Store, Tags, TicketPercent } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const GROUPS = [
@@ -15,6 +15,7 @@ const GROUPS = [
     label: "Sales",
     links: [
       { href: "/admin/orders", label: "Orders", icon: ReceiptText },
+      { href: "/admin/abandoned", label: "Abandoned carts", icon: ShoppingCart },
       { href: "/admin/pos", label: "POS / Counter", icon: ScanLine },
       { href: "/admin/stall", label: "Stall orders", icon: Store },
       { href: "/admin/custom-requests", label: "Custom requests", icon: PenTool },
@@ -27,7 +28,8 @@ const GROUPS = [
     links: [
       { href: "/admin/products", label: "Products", icon: Package },
       { href: "/admin/categories", label: "Categories", icon: Tags },
-      { href: "/admin/inventory", label: "Inventory", icon: Boxes },
+      { href: "/admin/inventory", label: "Inventory", icon: Boxes, exact: true },
+      { href: "/admin/inventory/restock", label: "Restock forecast", icon: TrendingUp },
       { href: "/admin/barcodes", label: "Barcode labels", icon: Barcode },
       { href: "/admin/filaments", label: "Filaments", icon: Palette },
     ],
@@ -38,6 +40,7 @@ const GROUPS = [
       { href: "/admin/coupons", label: "Coupons", icon: TicketPercent },
       { href: "/admin/deals", label: "Deals", icon: BadgePercent },
       { href: "/admin/collections", label: "Collections", icon: CalendarHeart },
+      { href: "/admin/stamps", label: "Stamp cards", icon: Stamp },
       { href: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },

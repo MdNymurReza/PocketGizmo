@@ -4,6 +4,7 @@ import { LayoutGrid, Plus, Search, Store, Zap } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Badge, ButtonLink, Card, EmptyState, Input, PageTitle } from "@/components/ui";
 import { StallRowActions } from "@/components/admin/stall-row-actions";
+import { StampDesk } from "@/components/admin/stamp-desk";
 import { STALL_STATUS_COLOR, STALL_STATUS_LABEL, type StallStatus } from "@/lib/stall";
 import { cn, formatBDT, formatDay } from "@/lib/utils";
 
@@ -263,6 +264,10 @@ export default async function StallPage({ searchParams }: { searchParams: Promis
             ))}
         </nav>
       )}
+
+      <div className="mt-8">
+        <StampDesk />
+      </div>
     </>
   );
 }

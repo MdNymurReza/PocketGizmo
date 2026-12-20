@@ -4,6 +4,8 @@ import { Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Badge, Card, Input, PageTitle } from "@/components/ui";
 import { SendToPrint } from "@/components/admin/send-to-print";
+import { BulkOrderActions, BULK_FORM } from "@/components/admin/bulk-order-actions";
+import { riskOf } from "@/lib/risk";
 import {
   ADVANCE_STATUS_COLOR,
   ADVANCE_STATUS_LABEL,
@@ -38,7 +40,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   let query = supabase
     .from("orders")
     .select(
-      "id, order_number, customer_name, customer_phone, total, status, payment_method, payment_status, advance_status, created_at, order_items(quantity)",
+      "id, order_number, customer_name, customer_phone, total, status, payment_method, payment_status, advance_status, created_at, consignment_id, order_items(quantity)",
       { count: "exact" },
     )
     .order("created_at", { ascending: false });
@@ -111,10 +113,13 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </form>
       </div>
 
+      <BulkOrderActions />
+
       <Card className="overflow-x-auto p-0">
         <table className="w-full min-w-[900px] text-left text-sm">
           <thead className="border-b border-line bg-surface text-xs font-medium text-ink-soft">
             <tr>
+              <th className="w-10 py-3 pl-4"><span className="sr-only">Select</span></th>
               <th className="px-4 py-3 font-medium">Order</th>
               <th className="px-4 py-3 font-medium">Customer</th>
               <th className="px-4 py-3 font-medium">Payment</th>
@@ -126,6 +131,19 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           <tbody className="divide-y divide-line">
             {(orders ?? []).map((o) => (
               <tr key={o.id} className="hover:bg-surface">
+                <td className="py-3 pl-4">
+                  {o.status !== "cancelled" && (
+                    <input
+                      type="checkbox"
+                      name="ids"
+                      value={o.id}
+                      form={BULK_FORM}
+                      data-booked={o.consignment_id ? "1" : undefined}
+                      aria-label={`Select ${o.order_number}`}
+                      className="size-4 accent-accent"
+                    />
+                  )}
+                </td>
                 <td className="px-4 py-3">
                   <Link href={`/admin/orders/${o.id}`} className="font-medium hover:text-accent">{o.order_number}</Link>
                   <p className="text-xs text-ink-soft">{formatDate(o.created_at)}</p>
@@ -136,14 +154,15 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     {o.customer_phone}
                     {(() => {
                       const r = risk.get(keyOf(o.customer_phone));
-                      if (r?.blocked) return <Badge color="danger">Blocked</Badge>;
-                      if (r && r.cancelled > 0)
-                        return (
-                          <span title="This number has cancelled orders before">
-                            <Badge color="danger">{r.cancelled} cancelled</Badge>
-                          </span>
-                        );
-                      return null;
+                      if (!r) return null;
+                      const k = riskOf(r);
+                      // Only flag what needs attention, plus first-timers on open orders.
+                      if (k.level === "trusted" || (k.level === "new" && !["pending", "confirmed"].includes(o.status))) return null;
+                      return (
+                        <span title={k.advice}>
+                          <Badge color={k.color}>{k.label}{k.rate !== null && k.level !== "blocked" ? ` ${k.rate}%` : ""}</Badge>
+                        </span>
+                      );
                     })()}
                   </p>
                 </td>

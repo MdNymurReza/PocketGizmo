@@ -14,6 +14,8 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { getSessionProfile } from "@/lib/supabase/server";
+import { restockPlan } from "@/lib/restock";
+import type { RestockRow } from "@/lib/database.types";
 import { Badge, Button, ButtonLink, Card, Input } from "@/components/ui";
 import { CountUp } from "@/components/motion";
 import { RevenueChart } from "@/components/admin/revenue-chart";
@@ -71,7 +73,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const { supabase, profile } = await getSessionProfile();
   const openCount = (status: OrderStatus) => supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", status);
 
-  const [{ data, error }, { data: prevData }, { count: newRequests }, { count: newReviews }, { data: recent }, { count: products }, { data: settings }, { data: profit }, { data: stall }, { count: stallOpen }, { data: pos }, ...pipelineCounts] =
+  const [{ data, error }, { data: prevData }, { count: newRequests }, { count: newReviews }, { data: recent }, { count: products }, { data: settings }, { data: profit }, { data: stall }, { count: stallOpen }, { data: pos }, { data: forecast }, ...pipelineCounts] =
     await Promise.all([
       supabase.rpc("sales_summary", { p_from: from.toISOString(), p_to: to.toISOString() }),
       supabase.rpc("sales_summary", { p_from: prevFrom.toISOString(), p_to: prevTo.toISOString() }),
@@ -90,6 +92,8 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       supabase.from("stall_orders").select("id", { count: "exact", head: true }).in("status", ["new", "printing", "ready"]),
       // Counter (barcode POS) sales for the same days.
       supabase.rpc("pos_summary", { p_from: from.toISOString(), p_to: to.toISOString() }),
+      // Sales speed per item, for "restock soon".
+      supabase.rpc("admin_restock_forecast", { p_days: 30 }),
       ...PIPELINE.map((p) => openCount(p.status)),
     ]);
   if (error || !data) return <p className="text-danger">Couldn&apos;t load the dashboard: {error?.message}</p>;
@@ -97,6 +101,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const t = s.totals;
   const prev = (prevData as unknown as Summary | null)?.totals ?? null;
 
+  const restock = restockPlan((forecast ?? []) as RestockRow[]).filter((r) => r.urgency !== "ok");
   const pipeline = PIPELINE.map((p, i) => ({ ...p, count: pipelineCounts[i]?.count ?? 0 }));
   const toConfirm = pipeline[0].count;
   const paymentTotal = s.by_payment.reduce((n, p) => n + Number(p.revenue), 0);
@@ -509,24 +514,25 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
 
           <Card>
             <div className="mb-4 flex items-baseline justify-between">
-              <h3 className="font-semibold">Low stock</h3>
-              <Link href="/admin/inventory?low=1" className="text-sm text-ink-soft hover:text-ink">
-                Manage
+              <h3 className="font-semibold">Restock soon</h3>
+              <Link href="/admin/inventory/restock" className="text-sm text-ink-soft hover:text-ink">
+                Forecast
               </Link>
             </div>
-            {s.low_stock.length ? (
+            {restock.length ? (
               <ul className="divide-y divide-line text-sm">
-                {s.low_stock.slice(0, 6).map((v) => (
+                {restock.slice(0, 6).map((v) => (
                   <li key={v.variant_id} className="flex justify-between gap-3 py-2">
                     <span className="min-w-0 truncate">
-                      {v.product} <span className="text-ink-soft">{variantLabel(v.options)}</span>
+                      {v.product_name} <span className="text-ink-soft">{variantLabel(v.options)}</span>
                     </span>
-                    <span className={cn("shrink-0 font-medium tabular-nums", v.stock === 0 ? "text-danger" : "text-warning")}>
-                      {v.stock === 0 ? "Sold out" : `${v.stock} left`}
+                    <span className={cn("shrink-0 text-right font-medium tabular-nums", v.urgency === "soon" ? "text-warning" : "text-danger")}>
+                      {v.stock <= 0 ? "Sold out" : `${v.stock} left`}
+                      {v.days_left !== null && v.stock > 0 && <span className="block text-xs font-normal text-ink-soft">~{Math.floor(v.days_left)} days</span>}
                     </span>
                   </li>
                 ))}
-                {s.low_stock.length > 6 && <li className="pt-2 text-xs text-ink-soft">and {s.low_stock.length - 6} more</li>}
+                {restock.length > 6 && <li className="pt-2 text-xs text-ink-soft">and {restock.length - 6} more</li>}
               </ul>
             ) : (
               <p className="text-sm text-ink-soft">Everything is well stocked.</p>

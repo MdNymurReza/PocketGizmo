@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { fbTrack } from "@/lib/fb";
 
 export type CartItem = {
   variantId: string;
@@ -44,7 +45,8 @@ export const useCart = create<CartState>()(
   persist(
     (set) => ({
       items: [],
-      add: (item, qty = 1) =>
+      add: (item, qty = 1) => {
+        fbTrack("AddToCart", { content_ids: [item.productId], content_name: item.name, content_type: "product", value: item.price * qty, currency: "BDT" });
         set((s) => {
           const existing = s.items.find((i) => i.variantId === item.variantId);
           if (existing) {
@@ -57,7 +59,8 @@ export const useCart = create<CartState>()(
             };
           }
           return { items: [...s.items, { ...item, quantity: Math.min(qty, item.stock) }] };
-        }),
+        });
+      },
       setQty: (variantId, qty) =>
         set((s) => ({
           items: s.items

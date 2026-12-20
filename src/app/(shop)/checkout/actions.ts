@@ -1,6 +1,8 @@
 "use server";
 
 import { after } from "next/server";
+import { cookies, headers } from "next/headers";
+import { capiPurchase } from "@/lib/fb-capi";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { BD_PHONE_RE, normalizePhone } from "@/lib/bd";
@@ -57,6 +59,7 @@ const orderSchema = z
     trx: z.string().trim().optional(),
     saveAddress: z.boolean().optional(),
     captcha: z.string().max(4096).optional(),
+    draftKey: z.uuid().optional(),
   })
   .superRefine((v, ctx) => {
     if (v.payment === "cod" && !v.advance) return;
@@ -128,12 +131,39 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
     }
   }
 
+  // The shopper finished: drop their saved (abandoned) checkout.
+  if (o.draftKey) await supabase.rpc("clear_checkout_draft", { p_key: o.draftKey });
+
+  // Facebook Conversions API (server copy of the Pixel purchase), when set up.
+  const h = await headers();
+  const jar = await cookies();
+  const reqInfo = {
+    ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip"),
+    userAgent: h.get("user-agent"),
+    fbp: jar.get("_fbp")?.value ?? null,
+    fbc: jar.get("_fbc")?.value ?? null,
+  };
+
   // Alert the store owner after the response is sent, so checkout stays fast.
   after(() => notifyNewOrder(row.order_number, o));
   after(async () => {
     const { data: tracked } = await supabase.rpc("track_order", { p_order_number: row.order_number, p_phone: "", p_token: row.tracking_token });
     const total = Number((tracked as { total?: number } | null)?.total ?? 0);
     await smsOrderPlaced(supabase, row.tracking_token, { order_number: row.order_number, customer_phone: normalizePhone(o.phone), total });
+    if (process.env.FB_CAPI_TOKEN) {
+      const { data: st } = await supabase.from("settings").select("fb_pixel_id").eq("id", 1).single();
+      const { data: vs } = await supabase.from("product_variants").select("product_id").in("id", o.items.map((i) => i.variant_id));
+      await capiPurchase({
+        pixelId: st?.fb_pixel_id ?? null,
+        orderNumber: row.order_number,
+        value: total,
+        phone: normalizePhone(o.phone),
+        email: o.email || null,
+        url: siteUrl("/checkout"),
+        ...reqInfo,
+        contentIds: [...new Set((vs ?? []).map((v) => v.product_id))],
+      });
+    }
   });
 
   return { ok: true, orderNumber: row.order_number, token: row.tracking_token };
@@ -172,4 +202,28 @@ async function notifyNewOrder(orderNumber: string, o: z.infer<typeof orderSchema
       `<a href="${siteUrl(`/admin/orders?q=${encodeURIComponent(orderNumber)}`)}">Open in admin</a>`,
     ].join("\n"),
   );
+}
+
+const draftSchema = z.object({
+  key: z.uuid(),
+  name: z.string().max(80),
+  phone: z.string().max(20),
+  district: z.string().max(60),
+  area: z.string().max(80),
+  items: z.array(z.object({ variant_id: z.uuid(), quantity: z.number().int().min(1).max(99) })).min(1).max(50),
+});
+
+/** Remembers a half-finished checkout (once the phone number is valid) so the shop can follow up. Best effort. */
+export async function saveCheckoutDraft(input: z.input<typeof draftSchema>): Promise<void> {
+  const p = draftSchema.safeParse(input);
+  if (!p.success || !BD_PHONE_RE.test(p.data.phone.trim())) return;
+  const supabase = await createClient();
+  await supabase.rpc("save_checkout_draft", {
+    p_key: p.data.key,
+    p_name: p.data.name,
+    p_phone: normalizePhone(p.data.phone),
+    p_district: p.data.district,
+    p_area: p.data.area,
+    p_items: p.data.items,
+  });
 }

@@ -13,6 +13,7 @@ import { steadfastConfigured, steadfastTrackingUrl } from "@/lib/steadfast";
 import { carrybeeConfigured } from "@/lib/carrybee";
 import { CopyButton } from "@/components/copy-button";
 import { AdvancePanel, CustomerRisk } from "@/components/admin/customer-risk";
+import { EMPTY_STATS } from "@/lib/risk";
 import { ORDER_STATUS_COLOR, PAYMENT_STATUS_COLOR, PAYMENT_STATUS_LABEL } from "@/lib/orders";
 import { ZONE_LABEL, normalizePhone } from "@/lib/bd";
 import { PAYMENT_LABEL, STATUS_LABEL, formatBDT, formatDate, variantLabel } from "@/lib/utils";
@@ -40,7 +41,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
   const printCost = liveJobs.reduce((n, j) => n + Number(j.unit_cost ?? 0) * j.quantity, 0);
   const jobsWithoutCost = liveJobs.filter((j) => j.unit_cost == null).length;
   const itemSales = Number(o.subtotal) - Number(o.discount) - Number(o.deal_discount) - Number(o.points_discount) + Number(o.gift_fee);
-  const stats = statsRows?.[0] ?? { total: 1, delivered: 0, cancelled: 0, blocked: false, block_reason: null };
+  const stats = statsRows?.[0] ?? EMPTY_STATS;
   const history = [...o.order_status_history].sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   return (

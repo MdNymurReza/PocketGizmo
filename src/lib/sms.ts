@@ -57,7 +57,7 @@ export async function sendSms(phone: string, message: string): Promise<{ ok: boo
   }
 }
 
-type SmsSettings = { store_name: string; sms_enabled: boolean; sms_events: string[]; contact_phone: string | null };
+export type SmsSettings = { store_name: string; sms_enabled: boolean; sms_events: string[]; contact_phone: string | null };
 
 async function smsSettings(supabase: Client): Promise<SmsSettings | null> {
   const { data } = await supabase.from("settings").select("store_name, sms_enabled, sms_events, contact_phone").eq("id", 1).single();
@@ -66,7 +66,7 @@ async function smsSettings(supabase: Client): Promise<SmsSettings | null> {
 
 const tk = (n: number) => `Tk${Math.round(n).toLocaleString("en-US")}`;
 
-type OrderForSms = {
+export type OrderForSms = {
   id: string; order_number: string; customer_phone: string; total: number; courier: string | null; tracking_code: string | null;
   payment_method: string; payment_status: string; advance_amount: number; advance_status: string;
 };
@@ -77,7 +77,7 @@ export function amountDue(o: Pick<OrderForSms, "total" | "payment_status" | "adv
   return Math.max(0, Number(o.total) - (o.advance_status === "verified" ? Number(o.advance_amount) : 0));
 }
 
-function orderMessage(event: SmsEvent, o: OrderForSms, s: SmsSettings) {
+export function orderMessage(event: SmsEvent, o: OrderForSms, s: SmsSettings) {
   const name = s.store_name || "PocketGizmo";
   const n = o.order_number;
   switch (event) {
@@ -100,7 +100,7 @@ function orderMessage(event: SmsEvent, o: OrderForSms, s: SmsSettings) {
   }
 }
 
-const enabled = (s: SmsSettings | null, event: SmsEvent) => Boolean(s?.sms_enabled && s.sms_events.includes(event) && smsConfigured());
+export const smsEnabledFor = (s: SmsSettings | null, event: SmsEvent) => Boolean(s?.sms_enabled && s.sms_events.includes(event) && smsConfigured());
 
 /**
  * Texts the customer about an order event and records it in the SMS log.
@@ -109,7 +109,7 @@ const enabled = (s: SmsSettings | null, event: SmsEvent) => Boolean(s?.sms_enabl
 export async function smsOrderEvent(supabase: Client, orderId: string, event: SmsEvent) {
   try {
     const s = await smsSettings(supabase);
-    if (!enabled(s, event)) return;
+    if (!smsEnabledFor(s, event)) return;
     const { data: o } = await supabase
       .from("orders")
       .select("id, order_number, customer_phone, total, courier, tracking_code, payment_method, payment_status, advance_amount, advance_status")
@@ -131,7 +131,7 @@ export async function smsOrderEvent(supabase: Client, orderId: string, event: Sm
 export async function smsOrderPlaced(supabase: Client, token: string, o: { order_number: string; customer_phone: string; total: number }) {
   try {
     const s = await smsSettings(supabase);
-    if (!enabled(s, "placed")) return;
+    if (!smsEnabledFor(s, "placed")) return;
     const message = orderMessage("placed", { ...o, id: "", courier: null, tracking_code: null, payment_method: "", payment_status: "", advance_amount: 0, advance_status: "none" }, s!);
     const res = await sendSms(o.customer_phone, message);
     await supabase.rpc("log_order_sms", { p_token: token, p_phone: o.customer_phone, p_message: message, p_ok: res.ok, p_error: res.error ?? "" });
@@ -156,7 +156,7 @@ export async function sendBackInStockAlerts(supabase: Client, variantIds?: strin
     const { data: alerts } = await q;
     if (!alerts?.length) return 0;
     const s = await smsSettings(supabase);
-    const canText = enabled(s, "back_in_stock");
+    const canText = smsEnabledFor(s, "back_in_stock");
     let sent = 0;
     for (const a of alerts) {
       const p = a.product_variants.products;

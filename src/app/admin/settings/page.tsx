@@ -43,8 +43,9 @@ export default async function SettingsPage() {
           points_review: String(s.points_review),
           points_max_pct: String(s.points_max_pct),
           pos_walkin_max: s.pos_walkin_max?.toString() ?? "",
+          fb_pixel_id: s.fb_pixel_id ?? "",
         }}
-        status={{ smsReady: smsConfigured(), steadfastReady: steadfastConfigured(), carrybeeReady: carrybeeConfigured(), smsEvents: SMS_EVENTS, smsLog: smsLog ?? [] }}
+        status={{ smsReady: smsConfigured(), steadfastReady: steadfastConfigured(), carrybeeReady: carrybeeConfigured(), capiReady: Boolean(process.env.FB_CAPI_TOKEN), smsEvents: SMS_EVENTS, smsLog: smsLog ?? [] }}
       />
     </>
   );

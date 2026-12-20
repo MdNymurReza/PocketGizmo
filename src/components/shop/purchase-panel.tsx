@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui";
 import { FilamentSwatch } from "@/components/filament-swatch";
 import { cn, formatBDT } from "@/lib/utils";
+import { fbTrack } from "@/lib/fb";
 
 type Variant = { id: string; options: Record<string, string>; price: number; stock: number };
 
@@ -49,6 +50,11 @@ export function PurchasePanel({
   const [justAdded, setJustAdded] = useState(false);
   const addedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(addedTimer.current), []);
+  useEffect(() => {
+    fbTrack("ViewContent", { content_ids: [product.id], content_name: product.name, content_type: "product", value: firstAvailable?.price ?? 0, currency: "BDT" });
+    // Once per product page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
 
   const match = (sel: Record<string, string>) => variants.find((v) => optionNames.every((n) => v.options[n] === sel[n]));
   const variant = match(selected);

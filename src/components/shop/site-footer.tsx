@@ -15,6 +15,7 @@ const COLUMNS = [
     title: "Support",
     links: [
       { href: "/track", label: "Track your order" },
+      { href: "/stamps", label: "My stamp card" },
       { href: "/account", label: "My account" },
     ],
   },

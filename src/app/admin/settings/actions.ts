@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/supabase/server";
 import { sendSms } from "@/lib/sms";
+import { siteUrl } from "@/lib/notify";
 
 const wallet = z
   .string()
@@ -42,6 +43,11 @@ const schema = z.object({
   points_spend_per_point: z.coerce.number().min(1, "Points: spend per point must be at least ৳1").max(100000),
   points_review: z.coerce.number().int().min(0).max(10000),
   points_max_pct: z.coerce.number().int().min(0).max(100),
+  fb_pixel_id: z
+    .string()
+    .trim()
+    .refine((v) => !v || /^\d{5,20}$/.test(v), "The Pixel ID is the number in Facebook Events Manager (digits only)")
+    .transform((v) => v || null),
   pos_walkin_max: z.union([z.coerce.number().min(0).max(10_000_000), z.literal("")]).transform((v) => (v === "" ? null : Number(v))),
 });
 
@@ -76,6 +82,18 @@ export async function sendTestSms(phone: string): Promise<{ error?: string }> {
     await supabase.from("sms_log").insert({ phone: phone.replace(/\D/g, "").slice(-11), event: "test", message, ok: res.ok, error: res.error ?? null });
     revalidatePath("/admin/settings");
     return res.ok ? {} : { error: res.error ?? "SMS failed" };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+/** The address and key to paste into Carrybee's webhook settings. rotate = make a new key (the old one stops working). */
+export async function carrybeeWebhookInfo(rotate = false): Promise<{ error?: string; url?: string; key?: string }> {
+  try {
+    const { supabase } = await requireAdmin();
+    const { data, error } = await supabase.rpc("admin_webhook_key", { p_rotate: rotate });
+    if (error) return { error: error.message };
+    return { url: siteUrl("/api/webhooks/carrybee"), key: data };
   } catch (e) {
     return { error: e instanceof Error ? e.message : String(e) };
   }

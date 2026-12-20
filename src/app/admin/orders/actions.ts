@@ -263,6 +263,28 @@ export async function carrybeePlaces(input: { cityId?: number; zoneId?: number }
   }
 }
 
+type ShipTo = { ship_line: string; ship_area: string; ship_district: string };
+
+/** Carrybee's city / zone (and area if known) for an address: Carrybee's own address lookup, then name matching. */
+async function suggestPlaces(o: ShipTo, cities: CbPlace[], zoneCache?: Map<number, CbPlace[]>) {
+  let { city_id, zone_id, area_id } = await addressDetails(`${o.ship_line}, ${o.ship_area}, ${o.ship_district}`).catch(() => ({}) as { city_id?: number; zone_id?: number; area_id?: number });
+  if (!city_id || !cities.some((c) => c.id === city_id)) {
+    city_id = bestMatch(cities, o.ship_district)?.id;
+    zone_id = undefined;
+    area_id = undefined;
+  }
+  let zones: CbPlace[] = [];
+  if (city_id) {
+    zones = zoneCache?.get(city_id) ?? (await getZones(city_id)).sort((a, b) => a.name.localeCompare(b.name));
+    zoneCache?.set(city_id, zones);
+  }
+  if (city_id && (!zone_id || !zones.some((z) => z.id === zone_id))) {
+    zone_id = bestMatch(zones, o.ship_area)?.id;
+    area_id = undefined;
+  }
+  return { city_id, zone_id, area_id, zones };
+}
+
 /** Works out Carrybee's city / zone for the order's address, so the admin usually just presses Book. */
 export async function carrybeeSuggest(id: string): Promise<Result & { city_id?: number; zone_id?: number; area_id?: number; cities?: CbPlace[]; zones?: CbPlace[] }> {
   try {
@@ -271,17 +293,7 @@ export async function carrybeeSuggest(id: string): Promise<Result & { city_id?: 
     const { data: o, error } = await supabase.from("orders").select("ship_line, ship_area, ship_district").eq("id", id).single();
     if (error) return { error: error.message };
     const cities = (await getCities()).sort((a, b) => a.name.localeCompare(b.name));
-    let { city_id, zone_id, area_id } = await addressDetails(`${o.ship_line}, ${o.ship_area}, ${o.ship_district}`);
-    if (!city_id || !cities.some((c) => c.id === city_id)) {
-      city_id = bestMatch(cities, o.ship_district)?.id;
-      zone_id = undefined;
-      area_id = undefined;
-    }
-    const zones = city_id ? (await getZones(city_id)).sort((a, b) => a.name.localeCompare(b.name)) : [];
-    if (city_id && (!zone_id || !zones.some((z) => z.id === zone_id))) {
-      zone_id = bestMatch(zones, o.ship_area)?.id;
-      area_id = undefined;
-    }
+    const { city_id, zone_id, area_id, zones } = await suggestPlaces(o, cities);
     return { city_id, zone_id, area_id, cities, zones };
   } catch (e) {
     return fail(e);
@@ -297,52 +309,97 @@ const carrybeeSchema = z.object({
   express: z.boolean().default(false),
 });
 
+type BookInput = z.infer<typeof carrybeeSchema>;
+
+/** Books one order with Carrybee (keys already checked), saves the consignment and marks it shipped. */
+async function bookCarrybeeCore(supabase: Admin, p: BookInput): Promise<Result & { tracking?: string; cod?: number }> {
+  const { data: o, error } = await supabase
+    .from("orders")
+    .select("id, order_number, status, customer_name, customer_phone, ship_line, ship_area, ship_district, note, total, payment_status, advance_amount, advance_status, consignment_id, gift_wrap, order_items(product_name, quantity)")
+    .eq("id", p.id)
+    .single();
+  if (error) return { error: error.message };
+  if (o.consignment_id) return { error: "This order is already booked with a courier" };
+  if (!["confirmed", "printing", "shipped"].includes(o.status)) return { error: "Confirm the order before booking a courier" };
+
+  const cod = amountDue(o);
+  const phone = o.customer_phone.replace(/\D/g, "").slice(-11);
+  const booked = await createCarrybeeOrder({
+    merchant_order_id: o.order_number,
+    recipient_name: o.customer_name.slice(0, 100),
+    recipient_phone: phone,
+    recipient_address: `${o.ship_line}, ${o.ship_area}, ${o.ship_district}`.slice(0, 250),
+    city_id: p.city_id,
+    zone_id: p.zone_id,
+    area_id: p.area_id,
+    item_weight: p.weight,
+    item_quantity: Math.max(1, o.order_items.reduce((n, i) => n + i.quantity, 0)),
+    collectable_amount: cod,
+    product_description: o.order_items.map((i) => `${i.product_name} x${i.quantity}`).join(", ").slice(0, 200),
+    special_instruction: [o.gift_wrap ? "Gift wrapped" : "", o.note ?? ""].filter(Boolean).join(". ").slice(0, 200) || undefined,
+    delivery_type: p.express ? 2 : 1,
+  });
+
+  const { error: upErr } = await supabase
+    .from("orders")
+    .update({ courier: "Carrybee", tracking_code: booked.consignment_id, consignment_id: booked.consignment_id })
+    .eq("id", p.id);
+  if (upErr) return { error: `Booked (consignment ${booked.consignment_id}) but couldn't save it: ${upErr.message}` };
+  if (o.status !== "shipped") {
+    const { error: e } = await supabase.rpc("admin_set_order_status", { p_order: p.id, p_status: "shipped", p_note: `Handed to Carrybee (${booked.consignment_id})` });
+    if (!e) textCustomer(supabase, p.id, "shipped");
+  }
+  return { tracking: booked.consignment_id, cod };
+}
+
 /** Books the parcel with Carrybee, saves the consignment ID and marks the order as shipped. */
 export async function bookCarrybee(input: z.input<typeof carrybeeSchema>): Promise<Result & { tracking?: string; cod?: number }> {
   try {
     const { supabase } = await requireAdmin();
     const parsed = carrybeeSchema.safeParse(input);
     if (!parsed.success) return { error: parsed.error.issues[0].message };
-    const p = parsed.data;
     if (!carrybeeConfigured()) return { error: "Carrybee is not set up: add CARRYBEE_CLIENT_ID, CARRYBEE_CLIENT_SECRET and CARRYBEE_CLIENT_CONTEXT" };
-    const { data: o, error } = await supabase
+    const res = await bookCarrybeeCore(supabase, parsed.data);
+    if (!res.error) refresh(parsed.data.id);
+    return res;
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export type BulkBookResult = { id: string; order_number: string; ok: boolean; tracking?: string; error?: string };
+
+/** Books several confirmed orders at once, working out each address's city and zone. */
+export async function bookCarrybeeBulk(ids: string[], weight: number, express = false): Promise<Result & { results?: BulkBookResult[] }> {
+  try {
+    const { supabase } = await requireAdmin();
+    const parsed = z.object({ ids: z.array(z.uuid()).min(1, "Select some orders").max(30, "Book up to 30 orders at a time"), weight: z.number().int().min(1).max(25000) }).safeParse({ ids, weight });
+    if (!parsed.success) return { error: parsed.error.issues[0].message };
+    if (!carrybeeConfigured()) return { error: "Carrybee is not set up" };
+    const { data: orders, error } = await supabase
       .from("orders")
-      .select("id, order_number, status, customer_name, customer_phone, ship_line, ship_area, ship_district, note, total, payment_status, advance_amount, advance_status, consignment_id, gift_wrap, order_items(product_name, quantity)")
-      .eq("id", p.id)
-      .single();
+      .select("id, order_number, status, consignment_id, ship_line, ship_area, ship_district")
+      .in("id", parsed.data.ids);
     if (error) return { error: error.message };
-    if (o.consignment_id) return { error: "This order is already booked with a courier" };
-    if (!["confirmed", "printing", "shipped"].includes(o.status)) return { error: "Confirm the order before booking a courier" };
-
-    const cod = amountDue(o);
-    const phone = o.customer_phone.replace(/\D/g, "").slice(-11);
-    const booked = await createCarrybeeOrder({
-      merchant_order_id: o.order_number,
-      recipient_name: o.customer_name.slice(0, 100),
-      recipient_phone: phone,
-      recipient_address: `${o.ship_line}, ${o.ship_area}, ${o.ship_district}`.slice(0, 250),
-      city_id: p.city_id,
-      zone_id: p.zone_id,
-      area_id: p.area_id,
-      item_weight: p.weight,
-      item_quantity: Math.max(1, o.order_items.reduce((n, i) => n + i.quantity, 0)),
-      collectable_amount: cod,
-      product_description: o.order_items.map((i) => `${i.product_name} x${i.quantity}`).join(", ").slice(0, 200),
-      special_instruction: [o.gift_wrap ? "Gift wrapped" : "", o.note ?? ""].filter(Boolean).join(". ").slice(0, 200) || undefined,
-      delivery_type: p.express ? 2 : 1,
-    });
-
-    const { error: upErr } = await supabase
-      .from("orders")
-      .update({ courier: "Carrybee", tracking_code: booked.consignment_id, consignment_id: booked.consignment_id })
-      .eq("id", p.id);
-    if (upErr) return { error: `Booked (consignment ${booked.consignment_id}) but couldn't save it: ${upErr.message}` };
-    if (o.status !== "shipped") {
-      const { error: e } = await supabase.rpc("admin_set_order_status", { p_order: p.id, p_status: "shipped", p_note: `Handed to Carrybee (${booked.consignment_id})` });
-      if (!e) textCustomer(supabase, p.id, "shipped");
+    const cities = await getCities();
+    const zoneCache = new Map<number, CbPlace[]>();
+    const results: BulkBookResult[] = [];
+    for (const o of orders ?? []) {
+      const base = { id: o.id, order_number: o.order_number };
+      if (o.consignment_id) { results.push({ ...base, ok: false, error: "Already booked" }); continue; }
+      if (!["confirmed", "printing", "shipped"].includes(o.status)) { results.push({ ...base, ok: false, error: "Not confirmed yet" }); continue; }
+      try {
+        const place = await suggestPlaces(o, cities, zoneCache);
+        if (!place.city_id || !place.zone_id) { results.push({ ...base, ok: false, error: "Couldn't work out the zone: book it from the order page" }); continue; }
+        const res = await bookCarrybeeCore(supabase, { id: o.id, city_id: place.city_id, zone_id: place.zone_id, area_id: place.area_id, weight: parsed.data.weight, express });
+        results.push(res.error ? { ...base, ok: false, error: res.error } : { ...base, ok: true, tracking: res.tracking });
+      } catch (e) {
+        results.push({ ...base, ok: false, error: e instanceof Error ? e.message : String(e) });
+      }
     }
-    refresh(p.id);
-    return { tracking: booked.consignment_id, cod };
+    revalidatePath("/admin/orders");
+    revalidatePath("/admin");
+    return { results };
   } catch (e) {
     return fail(e);
   }

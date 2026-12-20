@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, CircleAlert, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { saveSettings, sendTestSms } from "@/app/admin/settings/actions";
+import { carrybeeWebhookInfo, saveSettings, sendTestSms } from "@/app/admin/settings/actions";
+import { CopyButton } from "@/components/copy-button";
 import { testCarrybee } from "@/app/admin/orders/actions";
 import { Button, Card, Checkbox, Field, Input, Textarea } from "@/components/ui";
 import { cn, formatDate } from "@/lib/utils";
@@ -33,12 +34,14 @@ type Values = {
   points_review: string;
   points_max_pct: string;
   pos_walkin_max: string;
+  fb_pixel_id: string;
 };
 
 type Status = {
   smsReady: boolean;
   steadfastReady: boolean;
   carrybeeReady: boolean;
+  capiReady: boolean;
   smsEvents: readonly { key: string; label: string }[];
   smsLog: { id: string; phone: string; event: string; ok: boolean; error: string | null; created_at: string }[];
 };
@@ -180,6 +183,23 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
       </Card>
 
       <Card>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">Facebook Pixel</h2>
+          {v.fb_pixel_id && <Ready ok={status.capiReady} on="Pixel + Conversions API" off="Pixel only (no server token)" />}
+        </div>
+        <p className="mt-1 text-sm text-ink-soft">
+          Tells Facebook which ads bring sales: page views, product views, add to cart, checkout and purchases. Find the Pixel ID in Facebook Events
+          Manager → Data sources. For more reliable purchase tracking, also add FB_CAPI_TOKEN (Events Manager → Settings → Conversions API → Generate
+          access token) to the server environment.
+        </p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Field label="Pixel ID" hint="Leave empty to turn tracking off">
+            <Input value={v.fb_pixel_id} onChange={set("fb_pixel_id")} inputMode="numeric" placeholder="e.g. 123456789012345" />
+          </Field>
+        </div>
+      </Card>
+
+      <Card>
         <h2 className="font-semibold">Gift wrap</h2>
         <div className="mt-4 grid items-end gap-4 sm:grid-cols-2">
           <Checkbox label="Offer gift wrap at checkout" checked={v.gift_enabled} onChange={(e) => setV((x) => ({ ...x, gift_enabled: e.target.checked }))} />
@@ -298,6 +318,7 @@ function CarrybeeCard({ ready }: { ready: boolean }) {
         Context into CARRYBEE_CLIENT_ID, CARRYBEE_CLIENT_SECRET and CARRYBEE_CLIENT_CONTEXT in the server environment. Parcels are picked up from
         your first Carrybee store (set CARRYBEE_STORE_ID to choose another).
       </p>
+      <CarrybeeWebhook />
       {ready && (
         <Button
           type="button"
@@ -317,6 +338,54 @@ function CarrybeeCard({ ready }: { ready: boolean }) {
         </Button>
       )}
     </Card>
+  );
+}
+
+/** Shows the webhook address + key for automatic delivery updates. */
+function CarrybeeWebhook() {
+  const [info, setInfo] = useState<{ url: string; key: string } | null>(null);
+  const [pending, start] = useTransition();
+  const load = (rotate: boolean) =>
+    start(async () => {
+      if (rotate && !confirm("Make a new key? The old key stops working, so you must paste the new one into Carrybee.")) return;
+      const r = await carrybeeWebhookInfo(rotate);
+      if (r.error || !r.url || !r.key) return void toast.error(r.error ?? "Couldn't load the webhook key");
+      setInfo({ url: r.url, key: r.key });
+      if (rotate) toast.success("New key made. Paste it into Carrybee.");
+    });
+  return (
+    <div className="mt-4 border-t border-line pt-4 text-sm">
+      <h3 className="font-medium">Automatic delivery updates (webhook)</h3>
+      <p className="mt-1 text-ink-soft">
+        When Carrybee delivers a parcel the order turns Delivered by itself (COD marked paid, customer texted). A refused parcel cancels the order
+        and puts the stock back. In the Carrybee merchant panel, find Webhook settings and paste the address and the secret below.
+      </p>
+      {info ? (
+        <dl className="mt-3 grid gap-2">
+          <div>
+            <dt className="text-xs text-ink-soft">Webhook URL</dt>
+            <dd className="flex items-center gap-2 font-mono text-xs break-all">{info.url} <CopyButton value={info.url} label="Copy URL" /></dd>
+          </div>
+          <div>
+            <dt className="text-xs text-ink-soft">Webhook secret</dt>
+            <dd className="flex items-center gap-2 font-mono text-xs break-all">{info.key} <CopyButton value={info.key} label="Copy secret" /></dd>
+          </div>
+          <div>
+            <dt className="text-xs text-ink-soft">If Carrybee has no secret box, use this URL instead</dt>
+            <dd className="flex items-center gap-2 font-mono text-xs break-all">
+              {`${info.url}?key=${info.key}`} <CopyButton value={`${info.url}?key=${info.key}`} label="Copy URL with key" />
+            </dd>
+          </div>
+          <button type="button" className="justify-self-start text-xs text-ink-soft underline hover:text-ink" disabled={pending} onClick={() => load(true)}>
+            Make a new key
+          </button>
+        </dl>
+      ) : (
+        <Button type="button" variant="secondary" size="sm" className="mt-3" disabled={pending} onClick={() => load(false)}>
+          {pending ? "Loading…" : "Show webhook address"}
+        </Button>
+      )}
+    </div>
   );
 }
 

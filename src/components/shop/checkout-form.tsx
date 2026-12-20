@@ -10,10 +10,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { EASE } from "@/components/motion";
 import { cartSubtotal, useCart, preorderCount } from "@/lib/cart-store";
 import { useCartSync } from "@/lib/use-cart-sync";
-import { placeOrder } from "@/app/(shop)/checkout/actions";
+import { placeOrder, saveCheckoutDraft } from "@/app/(shop)/checkout/actions";
+import { fbTrack } from "@/lib/fb";
 import { createClient } from "@/lib/supabase/client";
 import type { OrderQuote } from "@/lib/database.types";
-import { BD_DISTRICTS, type Zone } from "@/lib/bd";
+import { BD_DISTRICTS, BD_PHONE_RE, type Zone } from "@/lib/bd";
 import { Button, ButtonLink, Field, Input, Select, Textarea } from "@/components/ui";
 import { ProductImage } from "./product-image";
 import { cn, formatBDT, variantLabel } from "@/lib/utils";
@@ -172,6 +173,40 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
     toast.success("Coupon applied");
   };
 
+  // Facebook: the shopper reached checkout (once per visit).
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!ready || !items.length || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    fbTrack("InitiateCheckout", { content_ids: [...new Set(items.map((i) => i.productId))], num_items: items.reduce((n, i) => n + i.quantity, 0), value: localSubtotal, currency: "BDT" });
+  }, [ready, items, localSubtotal]);
+
+  // Save the half-filled checkout once the phone number is valid, so the shop can call if the order isn't placed.
+  const draftKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ready || placed || !items.length || !BD_PHONE_RE.test(form.phone.trim())) return;
+    const t = setTimeout(() => {
+      try {
+        draftKey.current ??= localStorage.getItem("pg-checkout-key");
+        if (!draftKey.current) {
+          draftKey.current = crypto.randomUUID();
+          localStorage.setItem("pg-checkout-key", draftKey.current);
+        }
+      } catch {
+        return;
+      }
+      void saveCheckoutDraft({
+        key: draftKey.current,
+        name: form.name,
+        phone: form.phone.trim(),
+        district: form.district,
+        area: form.area,
+        items: items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })),
+      }).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [ready, placed, items, form.phone, form.name, form.district, form.area]);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     start(async () => {
@@ -188,6 +223,7 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
         giftHidePrices: gift.wrap && gift.hidePrices,
         saveAddress: signedIn && addressId === "new" && saveAddress,
         captcha,
+        draftKey: draftKey.current ?? undefined,
       });
       if (!res.ok) {
         // A captcha token works once; get a fresh one for the next attempt.
@@ -198,6 +234,10 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
         return;
       }
       setPlaced(true);
+      fbTrack("Purchase", { value: total, currency: "BDT", content_ids: [...new Set(items.map((i) => i.productId))], content_type: "product", num_items: items.reduce((n, i) => n + i.quantity, 0) }, res.orderNumber);
+      try {
+        localStorage.removeItem("pg-checkout-key");
+      } catch {}
       router.replace(`/order/${res.orderNumber}?t=${res.token}`);
       clearCart();
     });
