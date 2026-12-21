@@ -120,7 +120,7 @@ export function StallOrderForm({ today, lastLocation, products }: { today: strin
     >
       <Card>
         <h2 className="font-semibold">1. Customer</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Name">
             <Input ref={nameRef} value={f.customerName} onChange={set("customerName")} required maxLength={120} autoComplete="off" autoFocus />
           </Field>
@@ -268,7 +268,7 @@ export function StallOrderForm({ today, lastLocation, products }: { today: strin
         <summary className="cursor-pointer px-5 py-4 font-semibold select-none">
           More options <span className="font-normal text-ink-soft">(home delivery, discount, promised date, note, stall)</span>
         </summary>
-        <div className="grid gap-4 border-t border-line p-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 border-t border-line p-5 sm:grid-cols-2">
           <Field label="How does the customer get it?">
             <Select value={f.fulfilment} onChange={set("fulfilment")}>
               <option value="pickup">Customer collects it at {STALL_PICKUP_POINT}</option>

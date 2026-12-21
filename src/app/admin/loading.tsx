@@ -10,7 +10,7 @@ export default function AdminLoading() {
           <Bone key={i} className="h-28 rounded-xl" />
         ))}
       </div>
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Bone className="h-56 rounded-xl" />
         <Bone className="h-56 rounded-xl xl:col-span-2" />
       </div>

@@ -134,7 +134,7 @@ export default async function AccountOverviewPage() {
       </Card>
 
       {/* Shortcuts */}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Shortcut href="/custom-order" icon={PenTool} title="Custom print" text="Send us a design to print" />
         <Shortcut href="/track" icon={PackageSearch} title="Track an order" text="Look up any order by number" />
         <Shortcut href="/account/addresses" icon={MapPin} title="Addresses" text="Manage where we deliver" />

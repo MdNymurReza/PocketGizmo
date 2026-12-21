@@ -48,7 +48,7 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
         <p className="mt-2 text-ink-soft">Enter your order number and the mobile number you used at checkout.</p>
       </div>
 
-      <form className="mx-auto mt-8 grid max-w-xl gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <form className="mx-auto mt-8 grid grid-cols-1 max-w-xl gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <Field label="Order number">
           <Input name="order" defaultValue={order} placeholder="PG-10001 or ST-1001" className="uppercase" required />
         </Field>

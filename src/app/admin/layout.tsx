@@ -7,6 +7,7 @@ import { getSessionProfile, staffMayOpen } from "@/lib/supabase/server";
 import { logout } from "@/app/(shop)/(auth)/actions";
 import { Logo } from "@/components/ui";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { AdminMobileBar } from "@/components/admin/admin-mobile-bar";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · PocketGizmo" }, robots: { index: false } };
 
@@ -37,18 +38,18 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr] print:block">
-      <aside className="border-b border-line bg-white print:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
+      <AdminMobileBar badges={badges} staff={staff} who={profile?.full_name || user.email || ""} />
+      <aside className="hidden border-line bg-white print:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r">
         <div className="flex items-center justify-between gap-2 p-4">
           <Link href={staff ? "/admin/pos" : "/admin"} aria-label="Admin home" className="flex items-center gap-2">
             <Logo priority className="h-11" />
             <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-soft uppercase">{staff ? "Counter" : "Admin"}</span>
           </Link>
-          <Link href="/" className="inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink lg:hidden">
-            Store <ArrowUpRight className="size-3.5" />
-          </Link>
         </div>
-        <AdminNav badges={badges} staff={staff} />
-        <div className="mt-auto hidden border-t border-line p-4 lg:block">
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <AdminNav badges={badges} staff={staff} />
+        </div>
+        <div className="shrink-0 border-t border-line p-4">
           <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink">
             View store <ArrowUpRight className="size-3.5" />
           </Link>

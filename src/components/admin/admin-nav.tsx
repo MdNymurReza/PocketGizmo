@@ -59,15 +59,15 @@ const STAFF_GROUPS = [
 ] as const;
 
 /** Admin menu, grouped by job. A sidebar on desktop, a scrollable row on mobile. */
-export function AdminNav({ badges = {}, staff = false }: { badges?: Record<string, number>; staff?: boolean }) {
+export function AdminNav({ badges = {}, staff = false, vertical = false }: { badges?: Record<string, number>; staff?: boolean; vertical?: boolean }) {
   const path = usePathname();
   const groups: readonly { label: string | null; links: readonly { href: string; label: string; icon: typeof ScanLine; exact?: boolean }[] }[] = staff ? STAFF_GROUPS : GROUPS;
   return (
-    <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:gap-0 lg:overflow-visible">
+    <nav aria-label="Admin" className={cn("flex px-3 pb-3", vertical ? "flex-col" : "gap-1 overflow-x-auto lg:flex-col lg:gap-0 lg:overflow-visible")}>
       {groups.map((group, gi) => (
-        <div key={gi} className="flex shrink-0 gap-1 lg:flex-col lg:gap-0.5" role="group" aria-label={group.label ?? undefined}>
+        <div key={gi} className={cn("flex shrink-0", vertical ? "flex-col gap-0.5" : "gap-1 lg:flex-col lg:gap-0.5")} role="group" aria-label={group.label ?? undefined}>
           {group.label && (
-            <p className="hidden px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wider text-ink-soft/80 uppercase lg:block">{group.label}</p>
+            <p className={cn("px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wider text-ink-soft/80 uppercase", !vertical && "hidden lg:block")}>{group.label}</p>
           )}
           {group.links.map(({ href, label, icon: Icon, ...rest }) => {
             const active = rest.exact ? path === href : path.startsWith(href);
@@ -78,13 +78,14 @@ export function AdminNav({ badges = {}, staff = false }: { badges?: Record<strin
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  "relative flex shrink-0 items-center gap-2.5 rounded-md px-3 text-sm font-medium transition-colors",
+                  vertical ? "py-2.5" : "py-2",
                   active ? "text-ink" : "text-ink-soft hover:bg-surface hover:text-ink",
                 )}
               >
                 {active && (
                   <motion.span
-                    layoutId="admin-nav-active"
+                    layoutId={vertical ? "admin-nav-active-m" : "admin-nav-active"}
                     className="absolute inset-0 rounded-md bg-surface-2"
                     transition={{ type: "spring", stiffness: 500, damping: 40 }}
                   />

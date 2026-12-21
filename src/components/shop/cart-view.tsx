@@ -40,7 +40,7 @@ export function CartView({ freeOver }: { freeOver: number | null }) {
 
   if (!ready) {
     return (
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px]" aria-busy="true" aria-label="Loading your cart">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]" aria-busy="true" aria-label="Loading your cart">
         <div className="grid gap-6">
           {[0, 1].map((n) => (
             <div key={n} className="flex gap-4">
@@ -73,7 +73,7 @@ export function CartView({ freeOver }: { freeOver: number | null }) {
   const toFree = freeOver != null && freeOver > 0 ? Math.max(0, freeOver - (subtotal - dealOff)) : null;
 
   return (
-    <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px]">
+    <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]">
       <ul className="border-y border-line">
         <AnimatePresence initial={false}>
         {items.map((i) => (

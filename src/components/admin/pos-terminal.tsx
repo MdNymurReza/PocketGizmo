@@ -307,7 +307,7 @@ export function PosTerminal({ config }: { config: PosConfig }) {
   }
 
   return (
-    <div className="grid gap-5 pb-28 lg:grid-cols-[1fr_380px] lg:pb-0">
+    <div className="grid grid-cols-1 gap-5 pb-28 lg:grid-cols-[1fr_380px] lg:pb-0">
       <div className="grid h-fit gap-5">
         {/* Scan */}
         <Card className="grid gap-3">

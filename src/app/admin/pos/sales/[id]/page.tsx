@@ -35,7 +35,7 @@ export default async function PosSalePage({ params }: { params: Promise<{ id: st
         <span className="text-sm text-ink-soft">{formatDate(s.created_at)}</span>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
         <Card className="h-fit p-0">
           <h2 className="border-b border-line px-5 py-3 font-semibold">Items</h2>
           <ul className="divide-y divide-line">

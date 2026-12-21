@@ -26,7 +26,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
-      <div className="grid gap-6 lg:grid-cols-[230px_1fr] lg:gap-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[230px_1fr] lg:gap-12">
         <aside className="lg:sticky lg:top-24 lg:h-fit">
           <div className="mb-4 flex items-center gap-3 lg:mb-6">
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-white" aria-hidden>

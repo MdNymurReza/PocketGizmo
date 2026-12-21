@@ -27,10 +27,10 @@ export async function SiteFooter() {
   const { data: s } = await supabase.from("settings").select("contact_phone, contact_email, facebook_url").eq("id", 1).single();
 
   return (
-    <footer className="mt-24 border-t border-line bg-surface">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
-        <div>
-          <Logo className="h-24" />
+    <footer className="mt-16 border-t sm:mt-24 border-line bg-surface">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:gap-10 sm:px-6 sm:py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
+        <div className="col-span-2 md:col-span-1">
+          <Logo className="h-16 sm:h-24" />
           <p className="mt-4 text-sm font-medium">Little Gadgets. Big Smiles.</p>
           <p className="mt-1 max-w-xs text-sm text-ink-soft">
             3D-printed accessories, designed and made to order in Bangladesh.
@@ -53,7 +53,7 @@ export async function SiteFooter() {
             </ul>
           </div>
         ))}
-        <div>
+        <div className="col-span-2 md:col-span-1">
           <h2 className="text-sm font-semibold">Payment methods</h2>
           <ul className="mt-3 flex flex-wrap gap-2">
             {["bKash", "Nagad", "Rocket", "Cash on Delivery"].map((m) => (

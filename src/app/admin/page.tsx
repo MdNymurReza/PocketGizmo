@@ -178,7 +178,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
               {setup.length - setupLeft} of {setup.length} done
             </p>
           </div>
-          <ul className="mt-4 grid gap-2 md:grid-cols-3">
+          <ul className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-3">
             {setup.map((step) => (
               <li key={step.label}>
                 <Link
@@ -230,7 +230,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
           ))}
         </div>
 
-        <div className="grid gap-4 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
           <Card className="p-0">
             <h3 className="border-b border-line px-5 py-3.5 font-semibold">Needs attention</h3>
             {attention.length ? (
@@ -439,7 +439,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
           </Card>
         )}
 
-        <div className="grid gap-4 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
           <Card className="xl:col-span-2">
             <div className="mb-4 flex items-baseline justify-between">
               <h3 className="font-semibold">Revenue by day</h3>

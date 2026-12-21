@@ -85,7 +85,7 @@ export function AddressBook({ addresses, defaults }: { addresses: Address[]; def
           >
             <Card>
               <h2 className="font-semibold">{draft.id ? "Edit address" : "New address"}</h2>
-              <form onSubmit={submit} noValidate className="mt-4 grid gap-4 sm:grid-cols-2">
+              <form onSubmit={submit} noValidate className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Recipient name" error={errors.name}>
                   <Input value={draft.name} onChange={set("name")} autoComplete="name" required />
                 </Field>
@@ -150,7 +150,7 @@ export function AddressBook({ addresses, defaults }: { addresses: Address[]; def
       </AnimatePresence>
 
       {addresses.length ? (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {addresses.map((a) => (
             <li key={a.id}>
               <Card className="flex h-full flex-col text-sm">

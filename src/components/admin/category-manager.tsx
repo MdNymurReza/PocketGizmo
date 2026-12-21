@@ -38,7 +38,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
       <Card className="p-0 overflow-hidden">
         {categories.length === 0 ? (
           <p className="p-6 text-ink-soft">No categories yet. Add your first one.</p>

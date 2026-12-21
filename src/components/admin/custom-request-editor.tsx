@@ -34,7 +34,7 @@ export function CustomRequestEditor({
     <Card>
       <h2 className="font-semibold">Quote</h2>
       <p className="mt-1 text-sm text-ink-soft">The price and message are shown to the customer in their account.</p>
-      <div className="mt-4 grid gap-4 sm:grid-cols-[200px_1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[200px_1fr]">
         <Field label="Price (৳)" hint="Total for all units">
           <Input type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} />
         </Field>

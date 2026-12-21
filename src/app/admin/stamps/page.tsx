@@ -58,7 +58,7 @@ export default async function StampsAdminPage({ searchParams }: { searchParams: 
         Stick a QR sticker on each product. Customers scan it, type their number and get a stamp. A full card unlocks a spin of the reward wheel.
       </p>
 
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         {[
           ["Customers", sum.customers ?? 0],
           ["Stickers used", `${sum.codes_used ?? 0} / ${sum.codes ?? 0}`],
@@ -74,7 +74,7 @@ export default async function StampsAdminPage({ searchParams }: { searchParams: 
 
       <StampDesk />
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <StampSettings enabled={s?.stamps_enabled ?? false} needed={s?.stamps_needed ?? 5} />
         <RewardManager rewards={rewards ?? []} />
       </div>

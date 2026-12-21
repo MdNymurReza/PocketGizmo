@@ -17,7 +17,7 @@ export function StampSettings({ enabled, needed }: { enabled: boolean; needed: n
     <Card className="text-sm">
       <h2 className="font-semibold">Card setup</h2>
       <p className="mt-1 text-ink-soft">Everyone needs the same number of stamps. A full card unlocks one spin of the reward wheel.</p>
-      <div className="mt-4 grid items-end gap-4 sm:grid-cols-[1fr_200px_auto]">
+      <div className="mt-4 grid grid-cols-1 items-end gap-4 sm:grid-cols-[1fr_200px_auto]">
         <Checkbox label="Stamp cards are on" checked={v.enabled} onChange={(e) => setV({ ...v, enabled: e.target.checked })} />
         <Field label="Stamps for a full card">
           <Input type="number" min={1} max={50} value={v.needed} onChange={(e) => setV({ ...v, needed: e.target.value })} />
@@ -121,7 +121,7 @@ export function RewardManager({ rewards }: { rewards: Reward[] }) {
       </ul>
 
       {editing && (
-        <div className="mt-4 grid gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2">
           <Field label="Reward name (shown on the wheel)">
             <Input value={v.label} onChange={(e) => setV({ ...v, label: e.target.value })} maxLength={60} placeholder="Free keychain" />
           </Field>
@@ -172,7 +172,7 @@ export function BatchCreator({ products }: { products: { id: string; name: strin
   const [v, setV] = useState({ label: "", count: "50", productId: "" });
   const [pending, start] = useTransition();
   return (
-    <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_120px_auto]">
+    <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_120px_auto]">
       <Field label="Batch name" hint="e.g. December stickers">
         <Input value={v.label} onChange={(e) => setV({ ...v, label: e.target.value })} maxLength={80} />
       </Field>

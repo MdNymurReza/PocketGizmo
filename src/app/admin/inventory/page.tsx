@@ -58,7 +58,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
         </Link>
       </form>
 
-      <div className="grid gap-6 2xl:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-6 2xl:grid-cols-[1fr_380px]">
         <Card className="overflow-x-auto p-0">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-line bg-surface text-xs font-medium text-ink-soft">

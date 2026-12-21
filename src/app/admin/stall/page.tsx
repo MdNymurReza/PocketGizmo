@@ -105,7 +105,7 @@ export default async function StallPage({ searchParams }: { searchParams: Promis
       </div>
 
       {days.length > 0 && (
-        <div className="mt-6 grid gap-4 xl:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-3">
           <Card className="overflow-x-auto p-0 xl:col-span-2">
             <h2 className="border-b border-line px-5 py-3 font-semibold">Stall days</h2>
             <table className="w-full min-w-[520px] text-left text-sm">

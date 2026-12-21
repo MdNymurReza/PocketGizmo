@@ -34,7 +34,7 @@ export default async function HomePage() {
         />
         <div aria-hidden className="pointer-events-none absolute -top-40 -right-32 -z-10 size-[520px] rounded-full bg-accent/10 blur-3xl" />
 
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
           <Stagger onMount gap={0.09}>
             <StaggerItem>
               <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-ink-soft shadow-xs">
@@ -110,7 +110,7 @@ export default async function HomePage() {
 
       {/* Value props */}
       <section className="border-b border-line">
-        <Stagger className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        <Stagger className="mx-auto grid grid-cols-1 max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {VALUE_PROPS.map(({ icon: Icon, title, text }) => (
             <StaggerItem key={title} className="flex gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface text-ink">
@@ -131,7 +131,7 @@ export default async function HomePage() {
           <Reveal>
             <SectionHeading title="Shop the occasion" href={`/collections/${collections[0].slug}`} linkLabel="See the collection" />
           </Reveal>
-          <Stagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Stagger className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {collections.map((c) => (
               <StaggerItem key={c.id}>
                 <Link
@@ -160,15 +160,19 @@ export default async function HomePage() {
           <Reveal>
             <SectionHeading title="Shop by category" href="/shop" linkLabel="View all" />
           </Reveal>
-          <Stagger className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {categories.map((c) => (
-              <StaggerItem key={c.id}>
-                <Link
-                  href={`/shop?category=${c.slug}`}
-                  className="group flex min-h-32 flex-col justify-between rounded-xl border border-line bg-surface p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/15 hover:bg-white hover:shadow-[0_10px_30px_-14px_rgba(11,11,15,0.25)]"
-                >
-                  <ArrowUpRight className="size-5 self-end text-ink-soft transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-                  <span className="font-medium">{c.name}</span>
+          <Stagger className="-mx-4 mt-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-8 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-4 lg:grid-cols-6">
+            {categories.filter((c) => c.productCount > 0).map((c) => (
+              <StaggerItem key={c.id} className="w-32 shrink-0 snap-start sm:w-auto">
+                <Link href={`/shop?category=${c.slug}`} className="group block">
+                  <ProductImage
+                    src={c.cover}
+                    alt={c.name}
+                    sizes="(min-width: 1024px) 16vw, (min-width: 640px) 30vw, 128px"
+                    className="aspect-square rounded-xl border border-line"
+                    imgClassName="transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <p className="mt-2 line-clamp-2 text-sm font-medium group-hover:text-accent">{c.name}</p>
+                  <p className="text-xs text-ink-soft">{c.productCount} item{c.productCount === 1 ? "" : "s"}</p>
                 </Link>
               </StaggerItem>
             ))}
@@ -201,7 +205,7 @@ export default async function HomePage() {
         <Reveal>
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">How it works</h2>
         </Reveal>
-        <Stagger className="mt-8 grid gap-4 md:grid-cols-3">
+        <Stagger className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
           {HOW_IT_WORKS.map((s) => (
             <StaggerItem key={s.step} className="rounded-xl border border-line p-6">
               <p className="font-mono text-sm text-accent">{s.step}</p>
@@ -214,7 +218,7 @@ export default async function HomePage() {
 
       {/* Custom print CTA */}
       <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6">
-        <Reveal className="relative isolate grid items-center gap-8 overflow-hidden rounded-2xl bg-ink px-8 py-12 text-white sm:px-12 lg:grid-cols-[1.4fr_1fr]">
+        <Reveal className="relative isolate grid grid-cols-1 items-center gap-8 overflow-hidden rounded-2xl bg-ink px-8 py-12 text-white sm:px-12 lg:grid-cols-[1.4fr_1fr]">
           <div aria-hidden className="pointer-events-none absolute -right-24 -bottom-40 -z-10 size-96 rounded-full bg-accent/40 blur-3xl" />
           <div>
             <p className="text-sm font-medium text-white/60">Custom printing</p>

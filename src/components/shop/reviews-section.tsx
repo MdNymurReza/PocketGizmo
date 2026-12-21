@@ -33,7 +33,7 @@ export async function ReviewsSection({ productId, slug, reviews }: { productId: 
         Customer reviews
       </h2>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[320px_1fr] lg:gap-16">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[320px_1fr] lg:gap-16">
         <div className="grid h-fit gap-6">
           {count > 0 ? (
             <div>

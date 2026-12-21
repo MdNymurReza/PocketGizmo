@@ -76,7 +76,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
             <Printer className="size-4" /> Print labels
           </Link>
         </div>
-        <ul className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
           {variants.map((v) => (
             <li key={v.id} className="flex items-center gap-3 bg-white px-5 py-3 text-sm">
               <BarcodeSvg value={v.barcode} height={40} barWidth={1.5} className="h-9 w-28 shrink-0" />

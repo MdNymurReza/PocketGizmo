@@ -42,8 +42,22 @@ export default async function ShopPage({ searchParams }: Props) {
     },
   ].filter(Boolean) as { label: string; remove: string }[];
 
+  const priceForm = (
+    <form action="/shop" className="grid gap-3">
+      {filters.category && <input type="hidden" name="category" value={filters.category} />}
+      {filters.q && <input type="hidden" name="q" value={filters.q} />}
+      {filters.sort && <input type="hidden" name="sort" value={filters.sort} />}
+      <div className="flex items-center gap-2">
+        <Input name="min" type="number" inputMode="numeric" min={0} defaultValue={filters.min} placeholder="Min" aria-label="Minimum price" />
+        <span className="text-ink-soft" aria-hidden>–</span>
+        <Input name="max" type="number" inputMode="numeric" min={0} defaultValue={filters.max} placeholder="Max" aria-label="Maximum price" />
+      </div>
+      <Button variant="secondary" size="sm" type="submit">Apply</Button>
+    </form>
+  );
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="border-b border-line pb-6">
         <h1 className="text-3xl font-semibold">
           {activeCat?.name ?? (filters.q ? `Results for “${filters.q}”` : "All products")}
@@ -73,8 +87,8 @@ export default async function ShopPage({ searchParams }: Props) {
         )}
       </div>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[220px_1fr]">
-        <aside className="grid h-fit gap-8">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:mt-8 lg:grid-cols-[220px_1fr] lg:gap-10">
+        <aside className="grid h-fit min-w-0 grid-cols-1 gap-5 lg:gap-8">
           <form action="/shop" className="relative">
             {filters.category && <input type="hidden" name="category" value={filters.category} />}
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft" />
@@ -82,8 +96,8 @@ export default async function ShopPage({ searchParams }: Props) {
           </form>
 
           <nav aria-label="Categories">
-            <h2 className="mb-3 text-sm font-semibold">Category</h2>
-            <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-0.5">
+            <h2 className="mb-3 hidden text-sm font-semibold lg:block">Category</h2>
+            <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
               {[{ slug: "", name: "All products" }, ...categories].map((c) => {
                 const active = (filters.category ?? "") === c.slug;
                 return (
@@ -92,7 +106,7 @@ export default async function ShopPage({ searchParams }: Props) {
                       href={href({ category: c.slug || undefined })}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "block rounded-md px-3 py-1.5 text-sm transition-colors lg:px-2",
+                        "block rounded-full px-3.5 py-2 text-sm whitespace-nowrap transition-colors lg:rounded-md lg:px-2 lg:py-1.5",
                         active
                           ? "bg-ink font-medium text-white lg:bg-surface lg:text-ink"
                           : "border border-line text-ink-soft hover:text-ink lg:border-0",
@@ -106,22 +120,21 @@ export default async function ShopPage({ searchParams }: Props) {
             </ul>
           </nav>
 
-          <form action="/shop" className="grid gap-3">
-            <h2 className="text-sm font-semibold">Price (৳)</h2>
-            {filters.category && <input type="hidden" name="category" value={filters.category} />}
-            {filters.q && <input type="hidden" name="q" value={filters.q} />}
-            {filters.sort && <input type="hidden" name="sort" value={filters.sort} />}
-            <div className="flex items-center gap-2">
-              <Input name="min" type="number" min={0} defaultValue={filters.min} placeholder="Min" aria-label="Minimum price" />
-              <span className="text-ink-soft" aria-hidden>–</span>
-              <Input name="max" type="number" min={0} defaultValue={filters.max} placeholder="Max" aria-label="Maximum price" />
-            </div>
-            <Button variant="secondary" size="sm" type="submit">Apply</Button>
-          </form>
+          <details className="group rounded-lg border border-line lg:hidden" open={Boolean(filters.min || filters.max)}>
+            <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+              Filter by price
+              <span className="text-ink-soft transition-transform group-open:rotate-45" aria-hidden>+</span>
+            </summary>
+            <div className="border-t border-line p-3">{priceForm}</div>
+          </details>
+          <div className="hidden lg:block">
+            <h2 className="mb-3 text-sm font-semibold">Price (৳)</h2>
+            {priceForm}
+          </div>
         </aside>
 
-        <div>
-          <div className="mb-6 flex justify-end">
+        <div className="min-w-0">
+          <div className="mb-4 flex justify-end sm:mb-6">
             <SortSelect value={filters.sort ?? ""} />
           </div>
           {products.length ? (

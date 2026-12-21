@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Toaster } from "sonner";
+import { AppToaster } from "@/components/app-toaster";
 import "./globals.css";
 import { MotionProvider } from "@/components/motion";
 
@@ -13,14 +13,14 @@ export const metadata: Metadata = {
   description: "Precision 3D-printed accessories, made to order in Bangladesh. Pay with bKash, Nagad, Rocket or cash on delivery.",
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
         <MotionProvider>{children}</MotionProvider>
-        <Toaster position="bottom-right" closeButton toastOptions={{ className: "font-sans" }} />
+        <AppToaster />
       </body>
     </html>
   );

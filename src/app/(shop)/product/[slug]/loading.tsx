@@ -4,7 +4,7 @@ export default function ProductLoading() {
   return (
     <Loading label="Loading product" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <Bone className="h-4 w-48" />
-      <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
         <Bone className="aspect-square rounded-2xl" />
         <div className="grid h-fit gap-4">
           <Bone className="h-4 w-24" />

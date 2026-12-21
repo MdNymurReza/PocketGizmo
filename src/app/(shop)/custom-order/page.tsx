@@ -31,7 +31,7 @@ export default async function CustomOrderPage() {
         </p>
       </div>
 
-      <ol className="mt-10 grid gap-6 border-y border-line py-8 sm:grid-cols-3">
+      <ol className="mt-10 grid grid-cols-1 gap-6 border-y border-line py-8 sm:grid-cols-3">
         {STEPS.map(({ icon: Icon, title, text }, i) => (
           <li key={title} className="flex gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface">

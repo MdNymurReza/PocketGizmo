@@ -17,8 +17,19 @@ export type CardProduct = {
 
 export async function getCategories() {
   const supabase = await createClient();
-  const { data } = await supabase.from("categories").select("id, name, slug, image").order("sort_order").order("name");
-  return data ?? [];
+  const [{ data }, { data: products }] = await Promise.all([
+    supabase.from("categories").select("id, name, slug, image").order("sort_order").order("name"),
+    supabase.from("products").select("category_id, images").eq("is_active", true).order("featured", { ascending: false }).order("created_at", { ascending: false }),
+  ]);
+  // A category without its own picture borrows the photo of one of its products.
+  const cover = new Map<string, string>();
+  const count = new Map<string, number>();
+  for (const p of products ?? []) {
+    if (!p.category_id) continue;
+    count.set(p.category_id, (count.get(p.category_id) ?? 0) + 1);
+    if (!cover.has(p.category_id) && p.images?.[0]) cover.set(p.category_id, p.images[0]);
+  }
+  return (data ?? []).map((c) => ({ ...c, cover: c.image || cover.get(c.id) || null, productCount: count.get(c.id) ?? 0 }));
 }
 
 export async function getFeatured(limit = 8) {

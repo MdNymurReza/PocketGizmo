@@ -49,7 +49,7 @@ export default async function StallOrderPage({ params }: { params: Promise<{ id:
         <span className="text-sm text-ink-soft">{formatDate(o.created_at)}</span>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px] print:block">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px] print:block">
         <div className="grid h-fit gap-6">
           <Card className="p-0">
             <h2 className="border-b border-line px-5 py-3 font-semibold">Items</h2>

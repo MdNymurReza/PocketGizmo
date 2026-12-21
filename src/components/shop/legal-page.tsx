@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export function LegalPage({ title, intro, current, children }: { title: string; intro?: string; current: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <div className="grid gap-10 lg:grid-cols-[200px_1fr] lg:gap-16">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[200px_1fr] lg:gap-16">
         <nav aria-label="Policies" className="lg:sticky lg:top-24 lg:h-fit">
           <p className="mb-3 text-xs font-semibold tracking-wide text-ink-soft uppercase">Policies</p>
           <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-0.5">

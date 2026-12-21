@@ -90,3 +90,31 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/*
+ * Phones: iOS Safari zooms the whole page into any field whose text is under 16px.
+ * Kept outside a layer so it wins over the text-sm utility on small screens.
+ */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+
+/* While the phone buy bar is showing, lift the chat button above it and leave room under the footer. */
+@media (max-width: 1023px) {
+  body:has([data-buybar]) .chat-fab {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+  body:has([data-buybar]) {
+    padding-bottom: 4.5rem;
+  }
+}

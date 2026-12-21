@@ -104,7 +104,7 @@ export default async function ProductPage({ params }: Props) {
       </nav>
 
       {/* The photo column has a fixed width on desktop, so the photo stays one size whatever the screen. */}
-      <div className="grid items-start gap-10 lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[520px_minmax(0,1fr)] xl:gap-16">
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[520px_minmax(0,1fr)] xl:gap-16">
         <div className="lg:sticky lg:top-24">
           <Gallery images={product.images} name={product.name} />
         </div>
@@ -139,7 +139,7 @@ export default async function ProductPage({ params }: Props) {
             />
           </div>
 
-          <ul className="mt-6 grid gap-3 text-sm text-ink-soft sm:grid-cols-2">
+          <ul className="mt-6 grid grid-cols-1 gap-3 text-sm text-ink-soft sm:grid-cols-2">
             {PERKS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3 rounded-xl bg-surface px-3.5 py-3">
                 <Icon className="size-4 shrink-0 text-ink" strokeWidth={1.75} /> {text}

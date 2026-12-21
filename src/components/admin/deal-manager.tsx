@@ -67,7 +67,7 @@ export function DealManager({ deals, categories, products }: { deals: Deal[]; ca
   };
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_400px]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_400px]">
       <div className="grid h-fit gap-4">
         <p className="text-sm text-ink-soft">
           Deals apply on their own in the cart. When several fit, the customer gets the one that saves the most. A coupon can still be used on top.

@@ -272,11 +272,11 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
   const payNow = payment !== "cod" ? total : needAdvance ? shipping : 0;
 
   return (
-    <form onSubmit={submit} noValidate className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px]">
+    <form onSubmit={submit} noValidate className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
       <div className="grid h-fit gap-10">
         {/* Contact */}
         <Section title="Contact" aside={!signedIn && <span className="text-sm text-ink-soft">Have an account? <Link href="/login?next=/checkout" className="font-medium text-ink underline underline-offset-4">Log in</Link></span>}>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Full name" error={errors.name}>
               <Input value={form.name} onChange={set("name")} autoComplete="name" required />
             </Field>
@@ -292,7 +292,7 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
         {/* Delivery */}
         <Section title="Delivery address">
           {addresses.length > 0 && (
-            <div className="mb-5 grid gap-2 sm:grid-cols-2">
+            <div className="mb-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {addresses.map((a) => (
                 <ChoiceCard key={a.id} checked={addressId === a.id} onSelect={() => selectAddress(a.id)} name="address">
                   <span className="text-sm font-medium">{a.name}</span>
@@ -304,7 +304,7 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
               </ChoiceCard>
             </div>
           )}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="District" error={errors.district}>
               <Select
                 value={form.district}
@@ -338,7 +338,7 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
 
         {/* Shipping */}
         <Section title="Delivery area">
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {(["inside_dhaka", "outside_dhaka"] as const).map((z) => (
               <ChoiceCard key={z} checked={zone === z} onSelect={() => setZone(z)} name="zone">
                 <span className="flex w-full justify-between text-sm">
@@ -382,7 +382,7 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
 
         {/* Payment */}
         <Section title="Payment">
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <ChoiceCard checked={payment === "cod"} onSelect={() => setPayment("cod")} name="payment">
               <span className="text-sm font-medium">Cash on delivery</span>
               <span className="block text-sm text-ink-soft">
@@ -466,7 +466,7 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
                 </li>
               </ol>
               {settings.instructions && <p className="mt-4 rounded-lg bg-surface p-3 text-xs leading-relaxed whitespace-pre-line text-ink-soft">{settings.instructions}</p>}
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Your sender number" error={errors.sender}>
                   <Input value={form.sender} onChange={set("sender")} type="tel" inputMode="tel" placeholder="01XXXXXXXXX" />
                 </Field>

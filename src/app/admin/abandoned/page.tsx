@@ -45,7 +45,7 @@ export default async function AbandonedPage({ searchParams }: { searchParams: Pr
         Once the same number orders, it moves to &ldquo;Ordered later&rdquo; by itself.
       </p>
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+      <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Card className="py-4">
           <p className="text-xs text-ink-soft">Waiting for follow-up</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">{open.length}</p>
@@ -88,7 +88,7 @@ export default async function AbandonedPage({ searchParams }: { searchParams: Pr
             {rows.map((d) => {
               const fresh = now - new Date(d.updated_at).getTime() < FRESH_MS;
               return (
-                <li key={d.id} className="grid gap-3 px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
+                <li key={d.id} className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
                   <div className="min-w-0 text-sm">
                     <p className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{d.name || "No name yet"}</span>

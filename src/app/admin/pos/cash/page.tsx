@@ -32,7 +32,7 @@ export default async function CashCountPage({ searchParams }: { searchParams: Pr
       </Link>
       <PageTitle>Cash count</PageTitle>
 
-      <div className="grid gap-6 xl:grid-cols-[420px_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[420px_1fr]">
         <CashCountForm
           key={date}
           date={date}

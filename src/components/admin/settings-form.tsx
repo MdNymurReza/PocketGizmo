@@ -84,7 +84,7 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
             Placeholder numbers are still set. Replace them with your real numbers (or clear them) before going live.
           </p>
         )}
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="bKash">
             <Input value={v.bkash_number} onChange={set("bkash_number")} placeholder="01XXXXXXXXX" className="font-mono" />
           </Field>
@@ -102,7 +102,7 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
 
       <Card>
         <h2 className="font-semibold">Delivery charges</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Inside Dhaka (৳)">
             <Input type="number" min={0} value={v.shipping_inside_dhaka} onChange={set("shipping_inside_dhaka")} required />
           </Field>
@@ -121,7 +121,7 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
           Ask COD customers to pay the delivery charge in advance by bKash, Nagad or Rocket. This cuts down fake orders and
           refused parcels. The rest is still paid in cash on delivery.
         </p>
-        <fieldset className="mt-4 grid gap-2 sm:grid-cols-3">
+        <fieldset className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
           <legend className="sr-only">Advance delivery charge</legend>
           {COD_ADVANCE_OPTIONS.map((o) => (
             <label
@@ -151,7 +151,7 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
 
       <Card>
         <h2 className="font-semibold">Store details</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Store name">
             <Input value={v.store_name} onChange={set("store_name")} required />
           </Field>
@@ -172,7 +172,7 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
         <p className="mt-1 text-sm text-ink-soft">
           The round button on every shop page. Leave these blank to use the contact phone and the Facebook page above.
         </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="WhatsApp number">
             <Input value={v.whatsapp_number} onChange={set("whatsapp_number")} type="tel" placeholder={v.contact_phone || "01XXXXXXXXX"} />
           </Field>
@@ -192,7 +192,7 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
           Manager → Data sources. For more reliable purchase tracking, also add FB_CAPI_TOKEN (Events Manager → Settings → Conversions API → Generate
           access token) to the server environment.
         </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Pixel ID" hint="Leave empty to turn tracking off">
             <Input value={v.fb_pixel_id} onChange={set("fb_pixel_id")} inputMode="numeric" placeholder="e.g. 123456789012345" />
           </Field>
@@ -201,7 +201,7 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
 
       <Card>
         <h2 className="font-semibold">Gift wrap</h2>
-        <div className="mt-4 grid items-end gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
           <Checkbox label="Offer gift wrap at checkout" checked={v.gift_enabled} onChange={(e) => setV((x) => ({ ...x, gift_enabled: e.target.checked }))} />
           <Field label="Gift wrap charge (৳)" hint="0 = free">
             <Input type="number" min={0} value={v.gift_wrap_fee} onChange={set("gift_wrap_fee")} disabled={!v.gift_enabled} />
@@ -214,7 +214,7 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
         <p className="mt-1 text-sm text-ink-soft">
           Logged-in customers earn points when an order is delivered and when a review is approved. 1 point = ৳1 off a later order.
         </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Checkbox label="Loyalty points are on" checked={v.points_enabled} onChange={(e) => setV((x) => ({ ...x, points_enabled: e.target.checked }))} />
           <Field label="1 point for every (৳ spent)">
             <Input type="number" min={1} value={v.points_spend_per_point} onChange={set("points_spend_per_point")} disabled={!v.points_enabled} />
@@ -232,7 +232,7 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
       <Card>
         <h2 className="font-semibold">Counter (POS)</h2>
         <p className="mt-1 text-sm text-ink-soft">Walk-in sales skip the customer&apos;s name and number. Bigger bills still need a phone number, so you know who bought.</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Walk-in sales allowed up to (৳)" hint="Leave empty for no limit">
             <Input type="number" min={0} value={v.pos_walkin_max} onChange={set("pos_walkin_max")} />
           </Field>
@@ -249,7 +249,7 @@ export function SettingsForm({ initial, status }: { initial: Values; status: Sta
         </p>
         <div className="mt-4 grid gap-3">
           <Checkbox label="Send SMS updates" checked={v.sms_enabled} onChange={(e) => setV((x) => ({ ...x, sms_enabled: e.target.checked }))} />
-          <fieldset className="grid gap-2 sm:grid-cols-3" disabled={!v.sms_enabled}>
+          <fieldset className="grid grid-cols-1 gap-2 sm:grid-cols-3" disabled={!v.sms_enabled}>
             <legend className="mb-2 text-sm text-ink-soft">Text the customer when:</legend>
             {status.smsEvents.map((ev) => (
               <label key={ev.key} className={cn("inline-flex items-center gap-2 text-sm", !v.sms_enabled && "opacity-50")}>

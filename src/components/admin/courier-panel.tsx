@@ -183,7 +183,7 @@ function CarrybeeForm({ orderId }: { orderId: string }) {
   const select = "h-10 w-full rounded-lg border border-line bg-white px-3 text-sm";
   return (
     <div className="mt-3 grid gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="City / district">
           <select className={select} value={cityId} onChange={(e) => pickCity(e.target.value)}>
             <option value="">Pick…</option>

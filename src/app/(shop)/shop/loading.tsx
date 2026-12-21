@@ -7,7 +7,7 @@ export default function ShopLoading() {
         <Bone className="h-9 w-56" />
         <Bone className="mt-2 h-4 w-20" />
       </div>
-      <div className="mt-8 grid gap-10 lg:grid-cols-[220px_1fr]">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[220px_1fr]">
         <div className="hidden gap-3 lg:grid lg:h-fit">
           <Bone className="h-10 rounded-lg" />
           {Array.from({ length: 5 }, (_, i) => (

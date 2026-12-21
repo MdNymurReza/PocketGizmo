@@ -54,7 +54,7 @@ export function OrderActions({ order }: { order: Order }) {
       {order.payment_method !== "cod" && (
         <Card>
           <h2 className="font-semibold">Payment verification</h2>
-          <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+          <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
             <div>
               <dt className="text-ink-soft">Method</dt>
               <dd className="font-medium">{PAYMENT_LABEL[order.payment_method]}</dd>
@@ -143,7 +143,7 @@ export function OrderActions({ order }: { order: Order }) {
 
             <details className="mt-4 border-t border-line pt-3 text-sm">
               <summary className="cursor-pointer font-medium text-ink-soft hover:text-ink">Set another status, or add a note for the customer</summary>
-              <div className="mt-4 grid gap-3 sm:grid-cols-[180px_1fr_auto] sm:items-end">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[180px_1fr_auto] sm:items-end">
                 <Field label="Status">
                   <Select value={status} onChange={(e) => setStatus(e.target.value as OrderStatus)}>
                     {ORDER_STATUSES.filter((s) => s !== "cancelled").map((s) => (
@@ -169,7 +169,7 @@ export function OrderActions({ order }: { order: Order }) {
 
           <Card>
             <h2 className="font-semibold">Shipping</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Courier">
                 <Input value={courier} onChange={(e) => setCourier(e.target.value)} list="couriers" placeholder="e.g. Steadfast" />
                 <datalist id="couriers">
@@ -205,7 +205,7 @@ export function OrderActions({ order }: { order: Order }) {
             <Card className="border-danger/30">
               <h2 className="font-semibold">Cancel this order?</h2>
               <p className="mt-1 text-sm text-ink-soft">Stock goes back to inventory, and print jobs that are not printed yet are cancelled.</p>
-              <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
                 <Field label="Reason (the customer sees this, optional)">
                   <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Customer asked to cancel" autoFocus />
                 </Field>

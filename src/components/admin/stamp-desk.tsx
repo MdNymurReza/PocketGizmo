@@ -77,7 +77,7 @@ export function StampDesk({ compact = false }: { compact?: boolean }) {
       </div>
 
       {tab === "give" ? (
-        <form onSubmit={give} className="mt-4 grid gap-3 sm:grid-cols-2">
+        <form onSubmit={give} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Customer's mobile">
             <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} type="tel" inputMode="tel" placeholder="01XXXXXXXXX" required />
           </Field>

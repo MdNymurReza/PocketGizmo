@@ -61,7 +61,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <p className="text-3xl font-semibold tabular-nums">{formatBDT(allSales)}</p>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <Stat
           label="Counter (POS) sales"
           value={formatBDT(pos.revenue)}
@@ -77,7 +77,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <Stat label="Paid to supplier" value={formatBDT(r.supplierPaid)} note={`${r.supplierJobs} print jobs settled`} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card className="text-sm">
           <h2 className="font-semibold">Money in and out (online)</h2>
           <dl className="mt-4 grid gap-2">
@@ -145,7 +145,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </Card>
       </div>
 
-      <Card className="p-0 text-sm">
+      <Card className="overflow-x-auto p-0 text-sm">
         <h2 className="border-b border-line px-5 py-3 font-semibold">Day by day</h2>
         <table className="w-full">
           <thead className="text-xs text-ink-soft">

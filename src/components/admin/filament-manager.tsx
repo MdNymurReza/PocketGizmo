@@ -66,7 +66,7 @@ export function FilamentManager({ filaments, maxColors }: { filaments: Filament[
 
       <Card>
         <h2 className="font-semibold">Add a filament</h2>
-        <form onSubmit={add} className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+        <form onSubmit={add} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
           <Field label="Material">
             <Input
               list="filament-materials"

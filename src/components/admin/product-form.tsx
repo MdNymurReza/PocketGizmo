@@ -181,7 +181,7 @@ export function ProductForm({
   };
 
   return (
-    <form onSubmit={submit} className="grid gap-6 xl:grid-cols-[1fr_320px]">
+    <form onSubmit={submit} className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]">
       <div className="grid min-w-0 gap-6">
         <Card className="grid gap-4">
           <Field label="Product name">
@@ -230,7 +230,7 @@ export function ProductForm({
           ) : (
             <div className="grid gap-3 rounded-lg bg-surface p-3">
               {optionNames.map((n, i) => (
-                <div key={i} className="grid gap-2 sm:grid-cols-[160px_1fr_auto]">
+                <div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-[160px_1fr_auto]">
                   <Input aria-label="Option name" value={n} onChange={(e) => renameOption(i, e.target.value)} />
                   <Input
                     aria-label={`${n} values`}

@@ -128,7 +128,7 @@ export function CustomRequestForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-10 lg:grid-cols-[1fr_380px]">
+    <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_380px]">
       <div className="grid h-fit gap-6">
         <Field label="What would you like printed?" error={errors.description} hint="Size, purpose, deadline, anything that helps us quote accurately">
           <Textarea rows={6} value={form.description} onChange={set("description")} placeholder="e.g. A wall mount for my router, about 15cm wide, needs to hold 500g…" />
@@ -257,7 +257,7 @@ export function CustomRequestForm({
               )}
             </fieldset>
           ) : (
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Material">
                 <Select value={form.material} onChange={set("material")}>
                   {MATERIALS.map((m) => (

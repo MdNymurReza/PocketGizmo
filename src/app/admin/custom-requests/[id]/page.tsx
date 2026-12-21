@@ -32,12 +32,12 @@ export default async function CustomRequestPage({ params }: { params: Promise<{ 
         <span className="text-sm text-ink-soft">{formatDate(r.created_at)}</span>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
         <div className="grid h-fit gap-6">
           <Card>
             <h2 className="font-semibold">Description</h2>
             <p className="mt-2 text-sm leading-relaxed whitespace-pre-line">{r.description}</p>
-            <dl className="mt-5 grid gap-4 border-t border-line pt-4 text-sm sm:grid-cols-3">
+            <dl className="mt-5 grid grid-cols-1 gap-4 border-t border-line pt-4 text-sm sm:grid-cols-3">
               <div>
                 <dt className="text-ink-soft">Material</dt>
                 <dd className="font-medium">{r.material ?? "–"}</dd>

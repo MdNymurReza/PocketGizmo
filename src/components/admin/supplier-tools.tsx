@@ -102,7 +102,7 @@ export function AddJobForm({ products, initialProductId }: { products: JobProduc
           <X className="size-4" />
         </button>
       </div>
-      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Product" hint="Pick one from your shop, or choose “Something else” and type a name." className={product ? "" : "sm:col-span-2"}>
           <Select value={productId} onChange={(e) => pickProduct(e.target.value)}>
             <option value="">Something else (type a name)</option>

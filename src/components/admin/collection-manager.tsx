@@ -62,7 +62,7 @@ export function CollectionManager({ collections, products }: { collections: Coll
   };
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_420px]">
       <div className="grid h-fit gap-4">
         <p className="text-sm text-ink-soft">
           Pages for occasions like Eid, Pohela Boishakh, Valentine&rsquo;s or back to school. Live ones show on the home page with a countdown to the end date.

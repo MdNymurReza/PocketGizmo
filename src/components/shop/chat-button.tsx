@@ -44,7 +44,7 @@ export function ChatButton({ whatsapp, messenger }: { whatsapp: string | null; m
   ].filter(Boolean) as { href: string; label: string; icon: React.ReactNode; color: string }[];
 
   return (
-    <div ref={ref} className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2 print:hidden sm:right-6 sm:bottom-6">
+    <div ref={ref} className="chat-fab fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-2 print:hidden sm:right-6 sm:bottom-6">
       <AnimatePresence>
         {open && (
           <motion.div

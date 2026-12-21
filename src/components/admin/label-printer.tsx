@@ -67,7 +67,7 @@ export function LabelPrinter({ variants, initialProduct }: { variants: LabelVari
       {/* One label per page, the size of the label roll: what thermal printer drivers expect. */}
       <style>{`@media print { @page { size: ${size.w}mm ${size.h}mm; margin: 0 } html, body { margin: 0 !important; background: #fff !important } }`}</style>
 
-      <div className="grid gap-6 print:hidden xl:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 print:hidden xl:grid-cols-[1fr_340px]">
         <Card className="p-0">
           <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <div className="relative min-w-48 flex-1">
@@ -78,7 +78,7 @@ export function LabelPrinter({ variants, initialProduct }: { variants: LabelVari
             <Button variant="secondary" size="sm" onClick={() => fill(() => 1)}>1 each</Button>
             <Button variant="ghost" size="sm" onClick={() => fill(() => 0)}>Clear</Button>
           </div>
-          <div className="max-h-[65vh] overflow-y-auto">
+          <div className="max-h-[65vh] overflow-auto">
             <table className="w-full text-left text-sm">
               <thead className="sticky top-0 bg-surface text-xs text-ink-soft">
                 <tr>

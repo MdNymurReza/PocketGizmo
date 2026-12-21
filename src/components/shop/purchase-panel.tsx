@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Banknote, Bell, Check, Clock, Gift, Loader2, Minus, Plus, ShoppingBag, Tag, Truck, Zap } from "lucide-react";
 import { toast } from "sonner";
@@ -49,6 +50,28 @@ export function PurchasePanel({
   const [details, setDetails] = useState("");
   const [justAdded, setJustAdded] = useState(false);
   const addedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // On phones a buy bar sticks to the bottom once the real buttons scroll out of sight.
+  const buttonsRef = useRef<HTMLDivElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  const [portalReady, setPortalReady] = useState(false);
+  useEffect(() => {
+    setPortalReady(true);
+    const el = buttonsRef.current;
+    if (!el) return;
+    let frame = 0;
+    const check = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setShowBar(el.getBoundingClientRect().bottom < 0));
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, []);
   useEffect(() => () => clearTimeout(addedTimer.current), []);
   useEffect(() => {
     fbTrack("ViewContent", { content_ids: [product.id], content_name: product.name, content_type: "product", value: firstAvailable?.price ?? 0, currency: "BDT" });
@@ -272,7 +295,7 @@ export function PurchasePanel({
       </div>
 
       {/* Buttons */}
-      <div className="grid gap-3 @sm:grid-cols-2">
+      <div ref={buttonsRef} className="grid gap-3 @sm:grid-cols-2">
         <Button
           size="lg"
           variant="accent"
@@ -299,6 +322,42 @@ export function PurchasePanel({
           </Button>
         )}
       </div>
+
+      {portalReady && createPortal(<AnimatePresence>
+        {showBar && (
+          <motion.div
+            data-buybar
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ duration: 0.22 }}
+            className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(11,11,15,0.18)] backdrop-blur-md lg:hidden"
+          >
+            <div className="mx-auto flex max-w-xl items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs text-ink-soft">
+                  {product.name}
+                  {variant && Object.values(variant.options).length > 0 && ` · ${Object.values(variant.options).join(" / ")}`}
+                </p>
+                <p className="font-semibold tabular-nums">{formatBDT(total)}</p>
+              </div>
+              <Button
+                variant="accent"
+                className={cn("h-11 shrink-0 px-4", justAdded && "bg-success hover:bg-success")}
+                onClick={() => addToCart(false)}
+                disabled={!variant || (maxQty < 1 && !justAdded)}
+              >
+                {justAdded ? <><Check className="size-4" /> Added</> : !canBuy ? "Out of stock" : <><ShoppingBag className="size-4" /> Add</>}
+              </Button>
+              {canBuy && (
+                <Button className="h-11 shrink-0 px-4" onClick={() => addToCart(true)}>
+                  Buy now
+                </Button>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>, document.body)}
 
       {variant && variant.stock === 0 && !preorder && <StockAlert variantId={variant.id} key={variant.id} />}
 

@@ -52,7 +52,7 @@ export default async function PosSalesPage({ searchParams }: { searchParams: Pro
         <Button type="submit" variant="secondary">Show</Button>
       </form>
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+      <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Card><p className="text-sm text-ink-soft">Sales</p><p className="mt-1 text-2xl font-semibold tabular-nums">{formatBDT(revenue)}</p><p className="text-xs text-ink-soft">{done.length} bills · {items} items</p></Card>
         <Card className="sm:col-span-2">
           <p className="text-sm text-ink-soft">By payment</p>

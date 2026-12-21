@@ -350,7 +350,7 @@ function NewOrder({ store, update }: { store: Store; update: (fn: (s: Store) => 
 
       <section className="rounded-xl border border-line bg-white p-4">
         <h2 className="font-semibold">1. Customer</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Name">
             <Input ref={nameRef} value={f.name} onChange={set("name")} maxLength={120} autoComplete="off" />
           </Field>
@@ -467,7 +467,7 @@ function NewOrder({ store, update }: { store: Store; update: (fn: (s: Store) => 
         )}
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer font-medium text-ink-soft select-none">More: discount, home delivery, note</summary>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Discount (৳)">
               <Input type="number" inputMode="decimal" min={0} step="any" value={f.discount} onChange={set("discount")} placeholder="0" />
             </Field>

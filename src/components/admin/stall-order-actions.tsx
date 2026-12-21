@@ -75,7 +75,7 @@ export function StallOrderActions({ order }: { order: { id: string; status: Stal
           <h2 className="font-semibold">Take a payment</h2>
           {due > 0 ? (
             <form
-              className="mt-4 grid gap-3 sm:grid-cols-[140px_140px_auto] sm:items-end"
+              className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[140px_140px_auto] sm:items-end"
               onSubmit={(e) => {
                 e.preventDefault();
                 run(() => recordStallPayment(order.id, Number(amount), method), "Payment saved");

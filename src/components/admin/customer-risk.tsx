@@ -121,7 +121,7 @@ export function AdvancePanel({
         <h2 className="font-semibold">Delivery charge (advance)</h2>
         <Badge color={ADVANCE_STATUS_COLOR[order.advance_status]}>{ADVANCE_STATUS_LABEL[order.advance_status]}</Badge>
       </div>
-      <dl className="mt-4 grid gap-2 sm:grid-cols-2">
+      <dl className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div>
           <dt className="text-ink-soft">Amount</dt>
           <dd className="font-medium tabular-nums">{formatBDT(order.advance_amount)}</dd>

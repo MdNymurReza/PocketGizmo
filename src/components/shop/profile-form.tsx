@@ -25,7 +25,7 @@ function Result({ state, ok }: { state: ProfileState; ok: string }) {
 export function ProfileForm({ fullName, phone, email }: { fullName: string; phone: string; email?: string }) {
   const [state, action, pending] = useActionState(updateProfile, undefined);
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
+    <form action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label="Full name">
         <Input name="full_name" defaultValue={fullName} autoComplete="name" required />
       </Field>
@@ -51,7 +51,7 @@ export function ProfileForm({ fullName, phone, email }: { fullName: string; phon
 export function PasswordForm() {
   const [state, action, pending] = useActionState(changePassword, undefined);
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
+    <form action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label="New password">
         <PasswordInput name="password" autoComplete="new-password" minLength={8} required />
       </Field>

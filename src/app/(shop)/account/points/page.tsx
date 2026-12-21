@@ -39,7 +39,7 @@ export default async function PointsPage() {
   return (
     <div>
       <h1 className="text-2xl font-semibold sm:text-3xl">Points</h1>
-      <div className="mt-6 grid gap-4 sm:grid-cols-[1fr_1.4fr]">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_1.4fr]">
         <Card className="bg-accent/5 ring-accent/20">
           <p className="flex items-center gap-2 text-sm font-medium text-ink-soft"><Coins className="size-4 text-accent" /> Your balance</p>
           <p className="mt-2 text-4xl font-semibold tabular-nums">{points.toLocaleString("en-US")}</p>
