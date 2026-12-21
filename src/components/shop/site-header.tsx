@@ -10,6 +10,7 @@ import { NavLink } from "./nav-link";
 
 const NAV = [
   { href: "/shop", label: "Shop" },
+  { href: "/name-keychain", label: "Name Keychain" },
   { href: "/custom-order", label: "Custom Print" },
   { href: "/track", label: "Track Order" },
 ];

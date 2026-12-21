@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Banknote, Layers, ShieldCheck, Truck } from "lucide-react";
 import { getCategories, getFeatured, getLiveCollections } from "@/lib/queries";
 import { Countdown } from "@/components/shop/countdown";
-import { ButtonLink, EmptyState, Logo } from "@/components/ui";
+import { ButtonLink, EmptyState, Logo, buttonStyles } from "@/components/ui";
 import { ProductGrid } from "@/components/shop/product-card";
 import { ProductImage } from "@/components/shop/product-image";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
@@ -179,6 +179,25 @@ export default async function HomePage() {
           </Stagger>
         </section>
       )}
+
+      {/* Name keychain maker */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20">
+        <Reveal>
+          <Link
+            href="/name-keychain"
+            className="group relative flex flex-col gap-5 overflow-hidden rounded-2xl border border-line bg-[#efedf6] bg-[linear-gradient(#e2dfec_1px,transparent_1px),linear-gradient(90deg,#e2dfec_1px,transparent_1px)] bg-[size:22px_22px] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10"
+          >
+            <div className="max-w-md">
+              <p className="text-sm font-medium text-accent">New · Name keychain maker</p>
+              <h2 className="mt-1 text-2xl font-semibold sm:text-3xl">Put your name on it</h2>
+              <p className="mt-2 text-ink-soft">Type a name, pick a font and colours, and see your keychain live before you order.</p>
+            </div>
+            <span className={buttonStyles({ variant: "accent", size: "lg", className: "self-start sm:self-auto" })}>
+              Design yours <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+        </Reveal>
+      </section>
 
       {/* Featured */}
       <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6">

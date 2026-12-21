@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { motion } from "motion/react";
-import { AlertTriangle, Check, Download, Gift, Globe, Loader2, MessageCircle, MessageSquareText, Minus, Plus, Receipt, ScanLine, Store, Trash2, UserRound, X } from "lucide-react";
+import { AlertTriangle, Check, Download, FileText, Gift, Globe, Loader2, MessageCircle, MessageSquareText, Minus, Plus, Receipt, ScanLine, Store, Trash2, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { createPosSale, findCustomer, sendPosSms } from "@/app/admin/pos/actions";
@@ -275,12 +275,17 @@ export function PosTerminal({ config }: { config: PosConfig }) {
           <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#25D366] font-medium text-white hover:brightness-95">
             <MessageCircle className="size-4" /> Send receipt on WhatsApp
           </a>
-          <a href={`${receipt}?download=0`} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-white font-medium ring-1 ring-line hover:ring-ink/30">
-            <Receipt className="size-4" /> Open / print receipt
+          <a href={`/print/receipt/${done.id}?print=1`} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-ink font-medium text-white hover:bg-ink/85">
+            <Receipt className="size-4" /> Print receipt
           </a>
-          <a href={receipt} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-white font-medium ring-1 ring-line hover:ring-ink/30">
-            <Download className="size-4" /> Download receipt (PDF)
-          </a>
+          <div className="grid grid-cols-2 gap-2">
+            <a href={`/print/invoice/sale/${done.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-white text-sm font-medium ring-1 ring-line hover:ring-ink/30">
+              <FileText className="size-4" /> A4 invoice
+            </a>
+            <a href={receipt} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-white text-sm font-medium ring-1 ring-line hover:ring-ink/30">
+              <Download className="size-4" /> PDF
+            </a>
+          </div>
           {config.smsReady && done.phone && (
             <Button
               variant="secondary"

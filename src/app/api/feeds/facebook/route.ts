@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { variantLabel } from "@/lib/utils";
+import { NAME_KC_SLUG } from "@/lib/name-keychain";
 
 /**
  * Product catalog for Facebook / Instagram Shops (Meta Commerce Manager → Catalog → Data sources → Data feed → scheduled URL).
@@ -27,6 +28,7 @@ export async function GET() {
       .from("products")
       .select("id, name, slug, description, base_price, compare_at_price, images, preorder_enabled, categories(name), product_variants(id, sku, options, price, stock, is_active)")
       .eq("is_active", true)
+      .neq("slug", NAME_KC_SLUG)
       .order("created_at", { ascending: false }),
     supabase.from("settings").select("store_name").eq("id", 1).single(),
   ]);

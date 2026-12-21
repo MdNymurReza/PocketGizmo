@@ -1,4 +1,4 @@
-import { Download, Gift } from "lucide-react";
+import { Download, FileText, Gift } from "lucide-react";
 import type { TrackedOrder } from "@/lib/orders";
 import { steadfastTrackingUrl } from "@/lib/steadfast";
 import { ADVANCE_STATUS_COLOR, ADVANCE_STATUS_LABEL, PAYMENT_STATUS_COLOR, PAYMENT_STATUS_LABEL } from "@/lib/orders";
@@ -74,6 +74,11 @@ export async function OrderDetails({ order, receiptQuery }: { order: TrackedOrde
           </dl>
           {receipt && (
             <div className="mt-5 grid gap-2 border-t border-line pt-4">
+              {receiptQuery?.startsWith("t=") && (
+                <a href={`/print/invoice/order/${encodeURIComponent(order.order_number)}?${receiptQuery}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-ink text-sm font-medium text-white hover:bg-ink/85">
+                  <FileText className="size-4" /> View / print invoice
+                </a>
+              )}
               <a href={receipt} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-white text-sm font-medium ring-1 ring-line hover:ring-ink/30">
                 <Download className="size-4" /> Download receipt (PDF)
               </a>

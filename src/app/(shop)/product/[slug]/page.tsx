@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ChevronRight, Layers, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { getStoreSettings } from "@/lib/store-settings";
 import { getProductBySlug, getRelated } from "@/lib/queries";
+import { NAME_KC_PATH, NAME_KC_SLUG } from "@/lib/name-keychain";
 import { Gallery } from "@/components/shop/gallery";
 import { PurchasePanel } from "@/components/shop/purchase-panel";
 import { ProductGrid } from "@/components/shop/product-card";
@@ -37,6 +38,7 @@ const PERKS = [
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
+  if (slug === NAME_KC_SLUG) redirect(NAME_KC_PATH);
   const product = await getProductBySlug(slug);
   if (!product || product.product_variants.length === 0) notFound();
   const supabase = await createClient();

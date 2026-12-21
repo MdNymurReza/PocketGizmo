@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { fbTrack } from "@/lib/fb";
+import type { NameDesign } from "./name-keychain";
 
 export type CartItem = {
   variantId: string;
@@ -20,7 +21,14 @@ export type CartItem = {
   preorder?: boolean;
   /** For pre-order items: how many are ready now (`stock` holds the higher order limit). */
   ready?: number;
+  /** Set when one product can sit on several lines (e.g. a name keychain per name); otherwise lines are per variant. */
+  lineId?: string;
+  /** A name keychain designed on the maker. */
+  design?: NameDesign;
 };
+
+/** The id cart actions use for a line. */
+export const lineKey = (i: Pick<CartItem, "lineId" | "variantId">) => i.lineId ?? i.variantId;
 
 /** How many of this line are printed after the order, because they aren't in stock. */
 export const preorderCount = (i: Pick<CartItem, "preorder" | "ready" | "quantity">) =>
@@ -33,9 +41,9 @@ export const PREORDER_MAX = 20;
 type CartState = {
   items: CartItem[];
   add: (item: Omit<CartItem, "quantity">, qty?: number) => void;
-  setQty: (variantId: string, qty: number) => void;
-  setDetails: (variantId: string, details: string) => void;
-  remove: (variantId: string) => void;
+  setQty: (key: string, qty: number) => void;
+  setDetails: (key: string, details: string) => void;
+  remove: (key: string) => void;
   clear: () => void;
   /** Apply fresh price/stock from the server. Returns names of items that changed or were removed. */
   sync: (fresh: Map<string, { price: number; stock: number; available: boolean; preorder: boolean }>) => string[];
@@ -48,11 +56,12 @@ export const useCart = create<CartState>()(
       add: (item, qty = 1) => {
         fbTrack("AddToCart", { content_ids: [item.productId], content_name: item.name, content_type: "product", value: item.price * qty, currency: "BDT" });
         set((s) => {
-          const existing = s.items.find((i) => i.variantId === item.variantId);
+          const key = lineKey(item);
+          const existing = s.items.find((i) => lineKey(i) === key);
           if (existing) {
             return {
               items: s.items.map((i) =>
-                i.variantId === item.variantId
+                lineKey(i) === key
                   ? { ...i, ...item, details: item.details || i.details, quantity: Math.min(i.quantity + qty, item.stock) }
                   : i,
               ),
@@ -61,15 +70,15 @@ export const useCart = create<CartState>()(
           return { items: [...s.items, { ...item, quantity: Math.min(qty, item.stock) }] };
         });
       },
-      setQty: (variantId, qty) =>
+      setQty: (key, qty) =>
         set((s) => ({
           items: s.items
-            .map((i) => (i.variantId === variantId ? { ...i, quantity: Math.max(0, Math.min(qty, i.stock)) } : i))
+            .map((i) => (lineKey(i) === key ? { ...i, quantity: Math.max(0, Math.min(qty, i.stock)) } : i))
             .filter((i) => i.quantity > 0),
         })),
-      setDetails: (variantId, details) =>
-        set((s) => ({ items: s.items.map((i) => (i.variantId === variantId ? { ...i, details: details.slice(0, DETAILS_MAX) } : i)) })),
-      remove: (variantId) => set((s) => ({ items: s.items.filter((i) => i.variantId !== variantId) })),
+      setDetails: (key, details) =>
+        set((s) => ({ items: s.items.map((i) => (lineKey(i) === key ? { ...i, details: details.slice(0, DETAILS_MAX) } : i)) })),
+      remove: (key) => set((s) => ({ items: s.items.filter((i) => lineKey(i) !== key) })),
       clear: () => set({ items: [] }),
       sync: (fresh) => {
         const changed: string[] = [];

@@ -3,7 +3,7 @@ import { PAYMENT_LABEL } from "@/lib/utils";
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
 
 /** A receipt link the customer can open without logging in. */
-export const posReceiptLink = (id: string, token: string) => `${SITE}/api/pos-receipt/${id}?t=${token}&download=0`;
+export const posReceiptLink = (id: string, token: string) => `${SITE}/print/receipt/${id}?t=${token}`;
 
 /** Opens WhatsApp with the receipt ready to send. Without a number, WhatsApp asks who to send it to. */
 export function whatsappReceipt(o: { phone: string | null; store: string; number: string; total: number; link: string; points?: number | null }) {

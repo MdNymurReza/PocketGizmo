@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Download, Receipt } from "lucide-react";
+import { ChevronLeft, Download, FileText, Receipt } from "lucide-react";
 import { requirePosUser } from "@/lib/supabase/server";
 import { sellerNames } from "@/lib/pos-staff";
 import { Badge, Card } from "@/components/ui";
@@ -67,8 +67,11 @@ export default async function PosSalePage({ params }: { params: Promise<{ id: st
             </div>
           </dl>
           <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-5 py-3 text-sm">
-            <a href={`${receipt}?download=0`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
-              <Receipt className="size-4" /> Open receipt
+            <a href={`/print/receipt/${s.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
+              <Receipt className="size-4" /> Print receipt
+            </a>
+            <a href={`/print/invoice/sale/${s.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
+              <FileText className="size-4" /> A4 invoice
             </a>
             <a href={receipt} className="inline-flex items-center gap-1.5 text-ink-soft hover:text-ink">
               <Download className="size-4" /> Download PDF

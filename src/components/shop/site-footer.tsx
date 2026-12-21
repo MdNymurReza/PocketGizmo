@@ -8,6 +8,7 @@ const COLUMNS = [
     title: "Shop",
     links: [
       { href: "/shop", label: "All products" },
+      { href: "/name-keychain", label: "Name keychain maker" },
       { href: "/custom-order", label: "Custom printing" },
     ],
   },

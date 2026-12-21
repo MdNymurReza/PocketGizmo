@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { NAME_KC_SLUG } from "./name-keychain";
 
 export const CARD_SELECT =
   "id, name, slug, base_price, compare_at_price, images, featured, created_at, categories(name, slug), product_variants(stock, is_active, price, options)";
@@ -62,7 +63,7 @@ export async function getProducts(f: ShopFilters) {
     ? CARD_SELECT.replace("categories(name, slug)", "categories!inner(name, slug)")
     : CARD_SELECT;
 
-  let query = supabase.from("products").select(select, { count: "exact" }).eq("is_active", true);
+  let query = supabase.from("products").select(select, { count: "exact" }).eq("is_active", true).neq("slug", NAME_KC_SLUG);
   if (f.category) query = query.eq("categories.slug", f.category);
   if (f.q?.trim()) {
     const term = f.q.trim().replace(/[%_,()]/g, " ");
@@ -110,7 +111,7 @@ export async function getProductBySlug(slug: string) {
 
 export async function getRelated(productId: string, categoryId: string | null, limit = 4) {
   const supabase = await createClient();
-  const base = () => supabase.from("products").select(CARD_SELECT).eq("is_active", true).neq("id", productId);
+  const base = () => supabase.from("products").select(CARD_SELECT).eq("is_active", true).neq("id", productId).neq("slug", NAME_KC_SLUG);
   const same = categoryId ? ((await base().eq("category_id", categoryId).limit(limit)).data ?? []) : [];
   if (same.length >= limit) return same as CardProduct[];
   // Top up with featured/newest products from other categories.

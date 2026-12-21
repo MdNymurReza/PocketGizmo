@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { BadgePercent, BarChart3, ShoppingCart, TrendingUp, Stamp, Barcode, Boxes, Coins, History, ScanLine, CalendarHeart, FileText, Package, Palette, PenTool, Printer, ReceiptText, Settings, Star, Store, Tags, TicketPercent } from "lucide-react";
+import { BadgePercent, BarChart3, ShoppingCart, TrendingUp, Receipt, Stamp, Type, Barcode, Boxes, Coins, History, ScanLine, CalendarHeart, FileText, Package, Palette, PenTool, Printer, ReceiptText, Settings, Star, Store, Tags, TicketPercent } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const GROUPS = [
@@ -40,7 +40,9 @@ const GROUPS = [
       { href: "/admin/coupons", label: "Coupons", icon: TicketPercent },
       { href: "/admin/deals", label: "Deals", icon: BadgePercent },
       { href: "/admin/collections", label: "Collections", icon: CalendarHeart },
+      { href: "/admin/name-keychain", label: "Name keychains", icon: Type },
       { href: "/admin/stamps", label: "Stamp cards", icon: Stamp },
+      { href: "/admin/documents", label: "Receipts & invoices", icon: Receipt },
       { href: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },

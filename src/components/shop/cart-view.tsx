@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { AnimatePresence, motion } from "motion/react";
 import { Minus, Plus, ShoppingBag, Tag, Truck, X } from "lucide-react";
-import { DETAILS_MAX, cartSubtotal, useCart, preorderCount } from "@/lib/cart-store";
+import { DETAILS_MAX, cartSubtotal, lineKey, useCart, preorderCount } from "@/lib/cart-store";
 import { useCartSync } from "@/lib/use-cart-sync";
 import { ButtonLink } from "@/components/ui";
 import { ProductImage } from "./product-image";
 import { formatBDT, variantLabel } from "@/lib/utils";
+import { DesignThumb, designCaption } from "./design-thumb";
+import { NAME_KC_PATH } from "@/lib/name-keychain";
 
 /** freeOver: order value from which delivery is free, if the store offers that. */
 export function CartView({ freeOver }: { freeOver: number | null }) {
@@ -19,7 +21,7 @@ export function CartView({ freeOver }: { freeOver: number | null }) {
   const remove = useCart((s) => s.remove);
   const setDetails = useCart((s) => s.setDetails);
   const [deal, setDeal] = useState<{ name: string; discount: number } | null>(null);
-  const itemsKey = items.map((i) => `${i.variantId}:${i.quantity}`).join(",");
+  const itemsKey = items.map((i) => `${lineKey(i)}:${i.quantity}`).join(",");
 
   // The best "buy 2 get 1" or bundle deal for what's in the cart, worked out by the database.
   useEffect(() => {
@@ -78,44 +80,52 @@ export function CartView({ freeOver }: { freeOver: number | null }) {
         <AnimatePresence initial={false}>
         {items.map((i) => (
           <motion.li
-            key={i.variantId}
+            key={lineKey(i)}
             layout
             exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0, transition: { duration: 0.25 } }}
             className="flex gap-4 overflow-hidden border-b border-line py-6 last:border-b-0"
           >
-            <Link href={`/product/${i.slug}`} className="shrink-0">
-              <ProductImage src={i.image} alt={i.name} sizes="112px" className="size-24 rounded-lg sm:size-28" />
-            </Link>
+            {i.design ? (
+              <Link href={NAME_KC_PATH} className="shrink-0" aria-label="Make another name keychain">
+                <DesignThumb design={i.design} className="size-24 sm:size-28" />
+              </Link>
+            ) : (
+              <Link href={`/product/${i.slug}`} className="shrink-0">
+                <ProductImage src={i.image} alt={i.name} sizes="112px" className="size-24 rounded-lg sm:size-28" />
+              </Link>
+            )}
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <Link href={`/product/${i.slug}`} className="font-medium hover:underline">{i.name}</Link>
+                  <Link href={i.design ? NAME_KC_PATH : `/product/${i.slug}`} className="font-medium hover:underline">{i.name}</Link>
+                  {i.design && <p className="mt-0.5 truncate text-sm font-medium">{designCaption(i.design).title}</p>}
+                  {i.design && <p className="mt-0.5 text-sm text-ink-soft">{designCaption(i.design).sub}</p>}
                   {variantLabel(i.options) && <p className="mt-0.5 text-sm text-ink-soft">{variantLabel(i.options)}</p>}
                   <p className="mt-0.5 text-sm text-ink-soft">{formatBDT(i.price)} each</p>
-                  {preorderCount(i) > 0 && <p className="mt-0.5 text-xs font-medium text-info">Pre-order: {preorderCount(i)} printed after you order</p>}
+                  {!i.design && preorderCount(i) > 0 && <p className="mt-0.5 text-xs font-medium text-info">Pre-order: {preorderCount(i)} printed after you order</p>}
                 </div>
-                <button onClick={() => remove(i.variantId)} className="rounded-md p-1 text-ink-soft hover:bg-surface hover:text-ink" aria-label={`Remove ${i.name}`}>
+                <button onClick={() => remove(lineKey(i))} className="rounded-md p-1 text-ink-soft hover:bg-surface hover:text-ink" aria-label={`Remove ${i.name}`}>
                   <X className="size-4" />
                 </button>
               </div>
-              <label className="mt-3 block text-sm">
+              {!i.design && <label className="mt-3 block text-sm">
                 <span className="text-ink-soft">Details (optional)</span>
                 <input
                   type="text"
                   value={i.details ?? ""}
-                  onChange={(e) => setDetails(i.variantId, e.target.value)}
+                  onChange={(e) => setDetails(lineKey(i), e.target.value)}
                   maxLength={DETAILS_MAX}
                   placeholder="e.g. name and number for a jersey"
                   className="mt-1 h-9 w-full max-w-sm rounded-lg border border-line bg-white px-3 text-sm outline-none placeholder:text-ink-soft/60 focus:border-accent focus:ring-2 focus:ring-accent/20"
                 />
-              </label>
+              </label>}
               <div className="mt-auto flex items-center justify-between gap-2 pt-3">
                 <div className="flex h-9 items-center rounded-lg border border-line">
-                  <button className="grid h-full w-9 place-items-center text-ink-soft hover:text-ink" onClick={() => setQty(i.variantId, i.quantity - 1)} aria-label="Decrease quantity">
+                  <button className="grid h-full w-9 place-items-center text-ink-soft hover:text-ink" onClick={() => setQty(lineKey(i), i.quantity - 1)} aria-label="Decrease quantity">
                     <Minus className="size-3.5" />
                   </button>
                   <span className="w-6 text-center text-sm font-medium tabular-nums">{i.quantity}</span>
-                  <button className="grid h-full w-9 place-items-center text-ink-soft hover:text-ink disabled:opacity-30" onClick={() => setQty(i.variantId, i.quantity + 1)} disabled={i.quantity >= i.stock} aria-label="Increase quantity">
+                  <button className="grid h-full w-9 place-items-center text-ink-soft hover:text-ink disabled:opacity-30" onClick={() => setQty(lineKey(i), i.quantity + 1)} disabled={i.quantity >= i.stock} aria-label="Increase quantity">
                     <Plus className="size-3.5" />
                   </button>
                 </div>

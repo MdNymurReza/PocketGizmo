@@ -8,7 +8,7 @@ import { Check, Copy, Gift, Loader2, Lock, Sparkles, Tag, X } from "lucide-react
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "motion/react";
 import { EASE } from "@/components/motion";
-import { cartSubtotal, useCart, preorderCount } from "@/lib/cart-store";
+import { cartSubtotal, lineKey, useCart, preorderCount } from "@/lib/cart-store";
 import { useCartSync } from "@/lib/use-cart-sync";
 import { placeOrder, saveCheckoutDraft } from "@/app/(shop)/checkout/actions";
 import { fbTrack } from "@/lib/fb";
@@ -18,6 +18,7 @@ import { BD_DISTRICTS, BD_PHONE_RE, type Zone } from "@/lib/bd";
 import { Button, ButtonLink, Field, Input, Select, Textarea } from "@/components/ui";
 import { ProductImage } from "./product-image";
 import { cn, formatBDT, variantLabel } from "@/lib/utils";
+import { DesignThumb, designCaption } from "./design-thumb";
 
 type Wallet = "bkash" | "nagad" | "rocket";
 type Payment = "cod" | Wallet;
@@ -98,7 +99,7 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
   };
 
   const payload = () => items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity, details: i.details?.trim() || undefined }));
-  const itemsKey = items.map((i) => `${i.variantId}:${i.quantity}`).join(",");
+  const itemsKey = items.map((i) => `${lineKey(i)}:${i.quantity}`).join(",");
 
   /** Prices the order exactly as the database will charge it: deals, coupon, points, gift wrap and delivery. */
   const fetchQuote = (code: string | null) =>
@@ -487,9 +488,13 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
         <h2 id="summary" className="font-semibold">Order summary</h2>
         <ul className="mt-5 grid gap-4">
           {items.map((i) => (
-            <li key={i.variantId} className="flex items-center gap-3">
+            <li key={lineKey(i)} className="flex items-center gap-3">
               <div className="relative shrink-0">
-                <ProductImage src={i.image} alt={i.name} sizes="56px" className="size-14 rounded-lg border border-line" />
+                {i.design ? (
+                  <DesignThumb design={i.design} className="size-14 [&>span:last-child]:text-xs" />
+                ) : (
+                  <ProductImage src={i.image} alt={i.name} sizes="56px" className="size-14 rounded-lg border border-line" />
+                )}
                 <span className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-medium text-white">
                   {i.quantity}
                 </span>
@@ -497,8 +502,12 @@ export function CheckoutForm({ settings, signedIn, defaults, addresses }: Props)
               <div className="min-w-0 flex-1 text-sm">
                 <p className="truncate font-medium">{i.name}</p>
                 {variantLabel(i.options) && <p className="text-ink-soft">{variantLabel(i.options)}</p>}
-                {i.details?.trim() && <p className="mt-0.5 break-words text-ink-soft">Details: {i.details.trim()}</p>}
-                {preorderCount(i) > 0 && <p className="mt-0.5 text-xs text-info">Pre-order: {preorderCount(i)} printed after you order</p>}
+                {i.design ? (
+                  <p className="mt-0.5 break-words text-ink-soft">{designCaption(i.design).title} · {designCaption(i.design).sub}</p>
+                ) : (
+                  i.details?.trim() && <p className="mt-0.5 break-words text-ink-soft">Details: {i.details.trim()}</p>
+                )}
+                {!i.design && preorderCount(i) > 0 && <p className="mt-0.5 text-xs text-info">Pre-order: {preorderCount(i)} printed after you order</p>}
               </div>
               <span className="text-sm tabular-nums">{formatBDT(i.price * i.quantity)}</span>
             </li>

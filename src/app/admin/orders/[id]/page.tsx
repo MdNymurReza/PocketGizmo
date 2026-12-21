@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Download, Gift, MessageSquareText } from "lucide-react";
+import { ChevronLeft, Download, FileText, Gift, MessageSquareText } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Badge, Card } from "@/components/ui";
 import { ProductImage } from "@/components/shop/product-image";
@@ -101,7 +101,10 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               </div>
             </dl>
             <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-5 py-3 text-sm">
-              <a href={receipt} className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
+              <a href={`/print/invoice/order/${encodeURIComponent(o.order_number)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
+                <FileText className="size-4" /> Print invoice
+              </a>
+              <a href={receipt} className="inline-flex items-center gap-1.5 text-ink-soft hover:text-ink">
                 <Download className="size-4" /> Receipt PDF
               </a>
               <a href={`${receipt}&gift=1`} className="inline-flex items-center gap-1.5 text-ink-soft hover:text-ink">
